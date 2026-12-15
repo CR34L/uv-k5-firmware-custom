@@ -1,3 +1,17 @@
+# Fork notes (CR34L)
+
+This is a fork of [F4HWN's firmware](https://github.com/armel/uv-k5-firmware-custom) for the Quansheng UV-K5 / K5(8) / K6 (DP32G030 MCU, **not** UV-K5 V3 / UV-K1).
+
+Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build unchanged:
+
+- **`ENABLE_NO_TX_LOCK`** – removes the F-Lock band plans and the hidden 350 MHz band switch. TX is only limited by what the BK4819 can do (band table range and chip gap). The stored EEPROM bytes are left untouched, so CHIRP and upstream firmware still read them as before.
+- Build edition **`marko`**: `./compile-with-docker.sh marko` → `compiled-firmware/f4hwn.marko.packed.bin`.
+
+> [!CAUTION]
+> Removing the TX lock does **not** make transmitting legal. You are responsible for only transmitting on frequencies you are licensed for, with appropriate power and emission. Outside 2 m / 70 cm the radio's PA delivers only milliwatts and may produce spurious emissions. Test TX on a dummy load.
+>
+> Back up your EEPROM (incl. calibration) with [k5prog](https://github.com/sq5bpf/k5prog) before flashing.
+
 # Stats
 
 ![Alt](https://repobeats.axiom.co/api/embed/947813147857755cef60a960d13734044b3b2c22.svg "Repobeats analytics image")

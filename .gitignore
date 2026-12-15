@@ -12,3 +12,7 @@ k5_eeprom.raw
 f4hwn
 f4hwn.*
 !archive/f4hwn*
+# Local-only files of this fork (not published)
+.omc/
+eeprom-backup/
+CLAUDE.md
