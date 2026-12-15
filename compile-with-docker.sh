@@ -62,6 +62,30 @@ marko() {
     docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         rm -f ./compiled-firmware/* && cd /app && make -s \
         ENABLE_NO_TX_LOCK=1 \
+        ENABLE_FMRADIO=0 \
+        ENABLE_NOAA=0 \
+        ENABLE_ALARM=0 \
+        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 \
+        ENABLE_VOICE=0 \
+        ENABLE_AIRCOPY=0 \
+        ENABLE_FEAT_F4HWN_GAME=0 \
+        ENABLE_FEAT_F4HWN_PMR=0 \
+        ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 \
+        ENABLE_FEAT_F4HWN_CA=0 \
+        ENABLE_DTMF_CALLING=0 \
+        ENABLE_PWRON_PASSWORD=0 \
+        ENABLE_REGA=0 \
+        ENABLE_TX1750=0 \
+        ENABLE_SPECTRUM=1 \
+        ENABLE_FEAT_F4HWN_SPECTRUM=1 \
+        ENABLE_SCAN_RANGES=1 \
+        ENABLE_WIDE_RX=1 \
+        ENABLE_AM_FIX=1 \
+        ENABLE_UART=1 \
+        ENABLE_VOX=1 \
+        ENABLE_FLASHLIGHT=1 \
+        ENABLE_RSSI_BAR=1 \
+        ENABLE_FEAT_F4HWN_SCREENSHOT=0 \
         EDITION_STRING=Marko \
         TARGET=f4hwn.marko \
         && arm-none-eabi-size f4hwn.marko \
