@@ -169,6 +169,10 @@ int32_t TX_freq_check(const uint32_t Frequency)
     if (Frequency >= BX4819_band1.upper && Frequency < BX4819_band2.lower)
         return -1;  // BX chip does not work in this range
 
+#ifdef ENABLE_NO_TX_LOCK
+    // private fork: no band plan, TX allowed wherever the hardware can do it
+    return 0;
+#else
     switch (gSetting_F_LOCK)
     {
         case F_LOCK_DEF:
@@ -273,6 +277,7 @@ int32_t TX_freq_check(const uint32_t Frequency)
 
     // dis-allowed TX frequency
     return -1;
+#endif
 }
 
 int32_t RX_freq_check(const uint32_t Frequency)

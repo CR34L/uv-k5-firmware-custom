@@ -57,6 +57,17 @@ custom() {
         && cp f4hwn.custom* compiled-firmware/"
 }
 
+marko() {
+    echo "🔧 Compiling Marko (private fork)..."
+    docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
+        rm -f ./compiled-firmware/* && cd /app && make -s \
+        ENABLE_NO_TX_LOCK=1 \
+        EDITION_STRING=Marko \
+        TARGET=f4hwn.marko \
+        && arm-none-eabi-size f4hwn.marko \
+        && cp f4hwn.marko* compiled-firmware/"
+}
+
 standard() {
     echo "📦 Compiling Standard..."
     docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
@@ -175,6 +186,7 @@ game() {
 case "$1" in
     clean) clean ;;
     custom) custom ;;
+    marko) marko ;;
     standard) standard ;;
     bandscope) bandscope ;;
     broadcast) broadcast ;;
@@ -189,7 +201,7 @@ case "$1" in
         game
         ;;
     *)
-        echo "Usage: BASE=alpine:<tag> $0 {clean|custom|standard|bandscope|broadcast|basic|rescueops|game|all}"
+        echo "Usage: BASE=alpine:<tag> $0 {clean|custom|marko|standard|bandscope|broadcast|basic|rescueops|game|all}"
         echo "Examples: BASE=alpine:3.22 … | BASE=alpine:3.21 … | BASE=alpine:3.19 … | BASE=alpine:edge …"
         exit 1
         ;;

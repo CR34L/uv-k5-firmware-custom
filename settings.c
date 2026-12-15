@@ -40,6 +40,10 @@ static const uint32_t gDefaultFrequencyTable[] =
 
 EEPROM_Config_t gEeprom = { 0 };
 
+#ifdef ENABLE_NO_TX_LOCK
+static uint8_t s350EN_Raw;  // stored 350EN byte, kept for CHIRP/upstream compatibility
+#endif
+
 void SETTINGS_InitEEPROM(void)
 {
     uint8_t Data[16] = {0};
@@ -289,7 +293,12 @@ void SETTINGS_InitEEPROM(void)
     gSetting_200TX             = (Data[3] < 2) ? Data[3] : false;
     gSetting_500TX             = (Data[4] < 2) ? Data[4] : false;
 #endif
+#ifdef ENABLE_NO_TX_LOCK
+    gSetting_350EN             = true;  // no hidden band lock
+    s350EN_Raw                 = Data[5];  // written back unchanged on save
+#else
     gSetting_350EN             = (Data[5] < 2) ? Data[5] : true;
+#endif
 #ifdef ENABLE_FEAT_F4HWN
     gSetting_ScrambleEnable    = false;
 #else
@@ -755,7 +764,11 @@ void SETTINGS_SaveSettings(void)
     State[3]  = gSetting_200TX;
     State[4]  = gSetting_500TX;
 #endif
+#ifdef ENABLE_NO_TX_LOCK
+    State[5]  = s350EN_Raw;
+#else
     State[5]  = gSetting_350EN;
+#endif
 #ifdef ENABLE_FEAT_F4HWN
     State[6]  = false;
 #else

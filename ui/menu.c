@@ -166,13 +166,17 @@ const t_menu_item MenuList[] =
 #endif
     // hidden menu items from here on
     // enabled if pressing both the PTT and upper side button at power-on
+#ifndef ENABLE_NO_TX_LOCK
     {"F Lock",      MENU_F_LOCK        },
+#endif
 #ifndef ENABLE_FEAT_F4HWN
     {"Tx 200",      MENU_200TX         }, // was "200TX"
     {"Tx 350",      MENU_350TX         }, // was "350TX"
     {"Tx 500",      MENU_500TX         }, // was "500TX"
 #endif
+#ifndef ENABLE_NO_TX_LOCK
     {"350 En",      MENU_350EN         }, // was "350EN"
+#endif
 #ifndef ENABLE_FEAT_F4HWN
     {"ScraEn",      MENU_SCREN         }, // was "SCREN"
 #endif
@@ -186,7 +190,13 @@ const t_menu_item MenuList[] =
     {"",                              0xff               }  // end of list - DO NOT delete or move this this
 };
 
+#if defined(ENABLE_NO_TX_LOCK) && defined(ENABLE_F_CAL_MENU)
+const uint8_t FIRST_HIDDEN_MENU_ITEM = MENU_F_CALI;
+#elif defined(ENABLE_NO_TX_LOCK)
+const uint8_t FIRST_HIDDEN_MENU_ITEM = MENU_BATCAL;
+#else
 const uint8_t FIRST_HIDDEN_MENU_ITEM = MENU_F_LOCK;
+#endif
 
 const char gSubMenu_TXP[][6] =
 {
@@ -1017,6 +1027,7 @@ void UI_DisplayMenu(void)
             strcpy(String, gSubMenu_RESET[gSubMenuSelection]);
             break;
 
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_F_LOCK:
 #ifdef ENABLE_FEAT_F4HWN
             if(!gIsInSubMenu && gUnlockAllTxConfCnt>0 && gUnlockAllTxConfCnt<3)
@@ -1027,6 +1038,7 @@ void UI_DisplayMenu(void)
             else
                 strcpy(String, gSubMenu_F_LOCK[gSubMenuSelection]);
             break;
+#endif
 
         #ifdef ENABLE_F_CAL_MENU
             case MENU_F_CALI:

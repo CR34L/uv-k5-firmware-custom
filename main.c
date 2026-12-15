@@ -61,6 +61,9 @@
 #include "ui/lock.h"
 #include "ui/welcome.h"
 #include "ui/menu.h"
+#ifdef ENABLE_NO_TX_LOCK
+    #include "app/menu.h"
+#endif
 void _putchar(__attribute__((unused)) char c)
 {
 
@@ -176,7 +179,11 @@ void Main(void)
             #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
                 gMenuCursor += 1; // move to hidden section, fix me if change... !!!
             #endif
-            gSubMenuSelection = gSetting_F_LOCK;
+            #ifdef ENABLE_NO_TX_LOCK
+                MENU_ShowCurrentSetting();
+            #else
+                gSubMenuSelection = gSetting_F_LOCK;
+            #endif
         #endif
     }
 

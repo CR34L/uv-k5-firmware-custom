@@ -142,10 +142,12 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
             *pMax = 10;
             break;
 
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_F_LOCK:
             //*pMin = 0;
             *pMax = ARRAY_SIZE(gSubMenu_F_LOCK) - 1;
             break;
+#endif
 
         case MENU_MDF:
             //*pMin = 0;
@@ -828,6 +830,7 @@ void MENU_AcceptSetting(void)
             break;
 #endif
 
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_F_LOCK: {
             if(gSubMenuSelection == F_LOCK_NONE) { // select 10 times to enable
                 gUnlockAllTxConfCnt++;
@@ -850,6 +853,7 @@ void MENU_AcceptSetting(void)
             #endif
             break;
         }
+#endif
 #ifndef ENABLE_FEAT_F4HWN
         case MENU_200TX:
             gSetting_200TX = gSubMenuSelection;
@@ -859,11 +863,13 @@ void MENU_AcceptSetting(void)
             gSetting_500TX = gSubMenuSelection;
             break;
 #endif
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_350EN:
             gSetting_350EN       = gSubMenuSelection;
             gVfoConfigureMode    = VFO_CONFIGURE_RELOAD;
             gFlagResetVfos       = true;
             break;
+#endif
 #ifndef ENABLE_FEAT_F4HWN
         case MENU_SCREN:
             gSetting_ScrambleEnable = gSubMenuSelection;
@@ -1296,9 +1302,11 @@ void MENU_ShowCurrentSetting(void)
             break;
 #endif
 
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_F_LOCK:
             gSubMenuSelection = gSetting_F_LOCK;
             break;
+#endif
 
 #ifndef ENABLE_FEAT_F4HWN
         case MENU_200TX:
@@ -1310,9 +1318,11 @@ void MENU_ShowCurrentSetting(void)
             break;
 
 #endif
+#ifndef ENABLE_NO_TX_LOCK
         case MENU_350EN:
             gSubMenuSelection = gSetting_350EN;
             break;
+#endif
 
 #ifndef ENABLE_FEAT_F4HWN
         case MENU_SCREN:
