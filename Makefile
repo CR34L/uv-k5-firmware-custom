@@ -44,6 +44,7 @@ ENABLE_NO_TX_LOCK               ?= 0
 ENABLE_FORK_FIXES               ?= 0
 ENABLE_LSB                      ?= 0
 ENABLE_AUTO_MODE                ?= 0
+ENABLE_TX_FM_ANY_MODE           ?= 0
 
 # ---- CONTRIB MODS ----
 
@@ -441,6 +442,9 @@ ifeq ($(ENABLE_LSB),1)
 endif
 ifeq ($(ENABLE_AUTO_MODE),1)
 	CFLAGS  += -DENABLE_AUTO_MODE
+endif
+ifeq ($(ENABLE_TX_FM_ANY_MODE),1)
+	CFLAGS  += -DENABLE_TX_FM_ANY_MODE
 endif
 ifeq ($(ENABLE_DTMF_CALLING),1)
 	CFLAGS  += -DENABLE_DTMF_CALLING

@@ -972,6 +972,13 @@ void RADIO_SetTxParameters(void)
     // TX compressor
     BK4819_SetCompander((gRxVfo->Modulation == MODULATION_FM && (gRxVfo->Compander == 1 || gRxVfo->Compander >= 3)) ? gRxVfo->Compander : 0);
 
+#ifdef ENABLE_TX_FM_ANY_MODE
+    // The BK4819 only transmits FM: in AM/USB/LSB switch the chip to FM for TX.
+    // The VFO keeps its mode; APP_StartListening() restores it on the next RX.
+    if (gCurrentVfo->Modulation != MODULATION_FM)
+        RADIO_SetModulation(MODULATION_FM);
+#endif
+
     BK4819_PrepareTransmit();
 
     SYSTEM_DelayMs(10);
@@ -1140,7 +1147,7 @@ void RADIO_PrepareTX(void)
         // over voltage .. this is being a pain
         State = VFO_STATE_VOLTAGE_HIGH;
     }
-#ifndef ENABLE_TX_WHEN_AM
+#if !defined(ENABLE_TX_WHEN_AM) && !defined(ENABLE_TX_FM_ANY_MODE)
     else if (gCurrentVfo->Modulation != MODULATION_FM) {
         // not allowed to TX if in AM mode
         State = VFO_STATE_TX_DISABLE;
