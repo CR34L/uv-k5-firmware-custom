@@ -57,6 +57,9 @@ bool redrawStatus = true;
 bool redrawScreen = false;
 bool newScanStart = true;
 bool preventKeypress = true;
+#ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+static bool autoTriggerPending;  // set the trigger level from the noise after the next sweep
+#endif
 bool audioState = true;
 bool lockAGC = false;
 
@@ -1382,6 +1385,9 @@ static void OnKeyDownFreqInput(uint8_t key)
         currentFreq = tempFreq;
         if (currentState == SPECTRUM)
         {
+#ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+            autoTriggerPending = true;  // new place, new noise: level again
+#endif
 #ifdef ENABLE_SPECTRUM_FREQ_CENTER
             {   // the entered frequency is the center of the display, as at start
                 const uint32_t half = (GetStepsCount() / 2) * GetScanStep();
@@ -1685,6 +1691,28 @@ static void UpdateScan()
     redrawScreen = true;
     preventKeypress = false;
 
+#ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+    if (autoTriggerPending)
+    {   // trigger level from the noise of this band: mean of the first sweep + 8 dB
+        uint32_t sum = 0;
+        uint8_t  cnt = 0;
+        const uint8_t n = scanInfo.measurementsCount > 128 ? 128 : scanInfo.measurementsCount;
+
+        autoTriggerPending = false;
+        for (uint8_t i = 0; i < n; i++)
+        {
+            if (rssiHistory[i] && rssiHistory[i] != RSSI_MAX_VALUE)
+            {
+                sum += rssiHistory[i];
+                cnt++;
+            }
+        }
+        if (cnt)
+            settings.rssiTriggerLevel = clamp(sum / cnt + 16, 0, RSSI_MAX_VALUE - 1);  // 0.5 dB units
+        redrawStatus = true;
+    }
+#endif
+
     UpdatePeakInfo();
     if (IsPeakOverLevel())
     {
@@ -1851,11 +1879,26 @@ void APP_RunSpectrum()
 #ifdef ENABLE_FEAT_F4HWN_SPECTRUM
     LoadSettings();
 #endif
+#ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+    // open with the VFO step (it follows the band raster) and 128 points, not with
+    // whatever step was saved last time (could be 0.01 kHz: a 1.3 kHz wide view)
+    for (uint8_t i = 0; i < ARRAY_SIZE(scanStepValues); i++)
+    {
+        if (scanStepValues[i] >= gTxVfo->StepFrequency)
+        {
+            settings.scanStepIndex = i;
+            break;
+        }
+    }
+    settings.stepsCount = STEPS_128;
+    autoTriggerPending  = true;
+#endif
     // set the current frequency in the middle of the display
 #ifdef ENABLE_SCAN_RANGES
     if (gScanRangeStart)
     {
         currentFreq = initialFreq = gScanRangeStart;
+#ifndef ENABLE_SPECTRUM_AUTO_LEVEL
         for (uint8_t i = 0; i < ARRAY_SIZE(scanStepValues); i++)
         {
             if (scanStepValues[i] >= gTxVfo->StepFrequency)
@@ -1865,6 +1908,7 @@ void APP_RunSpectrum()
             }
         }
         settings.stepsCount = STEPS_128;
+#endif
         #ifdef ENABLE_FEAT_F4HWN_RESUME_STATE
             gEeprom.CURRENT_STATE = 5;
         #endif
