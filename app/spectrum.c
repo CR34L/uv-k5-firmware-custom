@@ -1527,10 +1527,24 @@ static void RenderStatus()
 static void RenderSpectrum()
 {
     DrawTicks();
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+    // arrow and top frequency show where PTT would transmit after EXIT: the last
+    // signal heard, else the VFO frequency; noise peaks don't move them
+    const uint32_t f      = foundFreq ? foundFreq : gTxVfo->pRX->Frequency;
+    const uint32_t fStart = GetFStart();
+    const uint32_t idx    = (f - fStart) / GetScanStep();
+    if (f >= fStart && idx < GetStepsCount())
+        DrawArrow(128u * idx / GetStepsCount());
+#else
     DrawArrow(128u * peak.i / GetStepsCount());
+#endif
     DrawSpectrum();
     DrawRssiTriggerLevel();
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+    DrawF(f);
+#else
     DrawF(peak.f);
+#endif
     DrawNums();
 }
 
@@ -1932,6 +1946,9 @@ void APP_RunSpectrum()
 #endif
 #ifdef ENABLE_SPECTRUM_MONITOR_KEY
     monitorMode = false;  // each spectrum session starts with the squelch on
+#endif
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+    foundFreq = 0;  // nothing heard yet in this session
 #endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
     // open with the VFO step (it follows the band raster) and 128 points, not with

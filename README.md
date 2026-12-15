@@ -48,9 +48,9 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   instead of the step saved last time, and after opening or entering a frequency sets the trigger level from the noise
   of the first sweep (mean + 8 dB); `*` / F + `*` still adjust it. Holding `*` raises the trigger level, holding F
   lowers it (repeating); a short F is still the function key.
-- **`ENABLE_SPECTRUM_TAKE_PEAK`** – spectrum: the frequency at the top follows the strongest signal of the current
-  sweep (upstream held an older, stronger peak), and on EXIT the VFO takes the frequency of the last signal that
-  crossed the trigger level, so PTT transmits right there. Without such a signal the VFO keeps its frequency.
+- **`ENABLE_SPECTRUM_TAKE_PEAK`** – spectrum: on EXIT the VFO takes the frequency of the last signal that crossed the
+  trigger level, so PTT transmits right there (without such a signal the VFO keeps its frequency). The arrow and the
+  frequency at the top show exactly that frequency (last signal heard, else the VFO), so noise doesn't move them.
 - **`ENABLE_SPECTRUM_MONITOR_KEY`** – spectrum: while a signal is heard, side key 1 (below PTT) turns the squelch off and
   stays on that frequency ("M" in the status line), so pauses and weak replies are heard too; side key 1 again resumes
   the scan with unchanged settings. Without a signal side key 1 still blacklists; F + side key 1 always does.
