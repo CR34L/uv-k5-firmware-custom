@@ -187,6 +187,9 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
                     RADIO_ConfigureChannel(Vfo, VFO_CONFIGURE_RELOAD);
                 }
 
+#ifdef ENABLE_BAND_SCAN
+                BANDNAME_SetStepFor(gTxVfo, Frequency);  // reload rounds to the step: use the band's
+#endif
                 // the band start is on the band's own grid: no rounding to the old step
                 gTxVfo->freq_config_RX.Frequency = Frequency;
                 gRequestSaveChannel   = 1;
@@ -562,6 +565,9 @@ static void MAIN_Key_DIGITS(KEY_Code_t Key, bool bKeyPressed, bool bKeyHeld)
                 RADIO_ConfigureChannel(Vfo, VFO_CONFIGURE_RELOAD);
             }
 
+#ifdef ENABLE_BAND_SCAN
+            BANDNAME_SetStepFor(gTxVfo, Frequency);  // round to the target band's step, not the old one
+#endif
             Frequency = FREQUENCY_RoundToStep(Frequency, gTxVfo->StepFrequency);
 
             if (Frequency >= BX4819_band1.upper && Frequency < BX4819_band2.lower)

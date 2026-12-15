@@ -41,6 +41,10 @@ bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction);
 // spacing (called from RADIO_ApplyOffset); Forget keeps the current step once.
 void BANDNAME_ApplyStep(VFO_Info_t *pInfo);
 void BANDNAME_ForgetStep(const VFO_Info_t *pInfo);
+// Before moving the VFO to frequency (F+1, frequency entry): if that is in
+// another named band, take its step now, so the frequency isn't rounded to
+// the old step (which could put it outside the band).
+void BANDNAME_SetStepFor(VFO_Info_t *pInfo, uint32_t frequency);
 #endif
 
 #endif

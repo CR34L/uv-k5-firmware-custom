@@ -39,14 +39,14 @@ typedef struct {
 } BandName_t;
 
 static const BandName_t BandNames[] = {
-    { KHZ(  18068), KHZ(  18168),   500, "17m"  },
+    { KHZ(  18070), KHZ(  18170),   500, "17m"  },
     { KHZ(  21000), KHZ(  21450),   500, "15m"  },
     { KHZ(  24890), KHZ(  24990),   500, "12m"  },
     { KHZ(  26565), KHZ(  27415),  1000, "11m"  },  // CB, 80 channels
     { KHZ(  28000), KHZ(  29700),  1000, "10m"  },
     { KHZ(  50000), KHZ(  52000),  1000, "6m"   },
     { KHZ(  70000), KHZ(  70500),  1250, "4m"   },
-    { KHZ(  84015), KHZ(  87275),  2000, "BOS"  },  // German public safety, 4 m
+    { KHZ(  84015), KHZ(  87275),   500, "BOS"  },  // German public safety, 4 m (5 kHz grid)
     { KHZ(  87500), KHZ( 108000), 10000, "BC"   },  // FM broadcast
     { KHZ( 108000), KHZ( 118000),  5000, "NAV"  },  // VOR/ILS
     { KHZ( 118000), KHZ( 137000),   833, "AIR"  },  // airband voice, 8.33 kHz
@@ -131,6 +131,18 @@ bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction)
     return true;
 }
 
+static bool SetStep(VFO_Info_t *pInfo, uint16_t step)
+{
+    for (uint8_t i = 0; i < STEP_N_ELEM; i++) {
+        if (gStepFrequencyTable[i] == step) {
+            pInfo->STEP_SETTING  = i;
+            pInfo->StepFrequency = step;
+            return true;
+        }
+    }
+    return false;
+}
+
 #define BAND_POWERON 0xFD  // after power on: set the band's step
 #define BAND_KEEP    0xFE  // after a channel copy: keep the channel's step once
 #define BAND_NONE    0xFF  // in no named band
@@ -154,15 +166,16 @@ void BANDNAME_ApplyStep(VFO_Info_t *pInfo)
     if (!band || last == index || last == BAND_KEEP || pInfo->StepFrequency == band->step)
         return;
 
-    for (uint8_t i = 0; i < STEP_N_ELEM; i++) {
-        if (gStepFrequencyTable[i] == band->step) {
-            pInfo->STEP_SETTING  = i;
-            pInfo->StepFrequency = band->step;
-            // persist, otherwise the next reload from EEPROM brings the old step back
-            SETTINGS_SaveChannel(pInfo->CHANNEL_SAVE, vfo, pInfo, 1);
-            break;
-        }
-    }
+    if (SetStep(pInfo, band->step))  // persist, otherwise the next reload brings the old step back
+        SETTINGS_SaveChannel(pInfo->CHANNEL_SAVE, vfo, pInfo, 1);
+}
+
+void BANDNAME_SetStepFor(VFO_Info_t *pInfo, uint32_t frequency)
+{
+    const BandName_t *band = FindBand(frequency);
+
+    if (band && band != FindBand(pInfo->freq_config_RX.Frequency))
+        SetStep(pInfo, band->step);
 }
 
 void BANDNAME_ForgetStep(const VFO_Info_t *pInfo)
