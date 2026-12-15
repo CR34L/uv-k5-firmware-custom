@@ -131,10 +131,11 @@ bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction)
     return true;
 }
 
-#define BAND_UNKNOWN 0xFE  // not seen yet (after power on / channel copy)
+#define BAND_POWERON 0xFD  // after power on: set the band's step
+#define BAND_KEEP    0xFE  // after a channel copy: keep the channel's step once
 #define BAND_NONE    0xFF  // in no named band
 
-static uint8_t sLastBand[2] = {BAND_UNKNOWN, BAND_UNKNOWN};
+static uint8_t sLastBand[2] = {BAND_POWERON, BAND_POWERON};
 
 void BANDNAME_ApplyStep(VFO_Info_t *pInfo)
 {
@@ -149,8 +150,8 @@ void BANDNAME_ApplyStep(VFO_Info_t *pInfo)
 
     sLastBand[vfo] = index;
 
-    // only on a band change, so a step chosen by hand stays until the band changes
-    if (!band || last == index || last == BAND_UNKNOWN || pInfo->StepFrequency == band->step)
+    // on power on and on a band change; a step chosen by hand stays until then
+    if (!band || last == index || last == BAND_KEEP || pInfo->StepFrequency == band->step)
         return;
 
     for (uint8_t i = 0; i < STEP_N_ELEM; i++) {
@@ -166,7 +167,7 @@ void BANDNAME_ApplyStep(VFO_Info_t *pInfo)
 
 void BANDNAME_ForgetStep(const VFO_Info_t *pInfo)
 {
-    sLastBand[(pInfo == &gEeprom.VfoInfo[1]) ? 1 : 0] = BAND_UNKNOWN;
+    sLastBand[(pInfo == &gEeprom.VfoInfo[1]) ? 1 : 0] = BAND_KEEP;
 }
 #endif
 
