@@ -57,8 +57,8 @@ custom() {
         && cp f4hwn.custom* compiled-firmware/"
 }
 
-marko() {
-    echo "🔧 Compiling Marko (private fork)..."
+cr34l() {
+    echo "🔧 Compiling CR34L (fork edition)..."
     docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         rm -f ./compiled-firmware/* && cd /app && make -s \
         ENABLE_NO_TX_LOCK=1 \
@@ -91,10 +91,10 @@ marko() {
         ENABLE_FLASHLIGHT=1 \
         ENABLE_RSSI_BAR=1 \
         ENABLE_FEAT_F4HWN_SCREENSHOT=0 \
-        EDITION_STRING=Marko \
-        TARGET=f4hwn.marko \
-        && arm-none-eabi-size f4hwn.marko \
-        && cp f4hwn.marko* compiled-firmware/"
+        EDITION_STRING=CR34L \
+        TARGET=f4hwn.cr34l \
+        && arm-none-eabi-size f4hwn.cr34l \
+        && cp f4hwn.cr34l* compiled-firmware/"
 }
 
 standard() {
@@ -215,7 +215,7 @@ game() {
 case "$1" in
     clean) clean ;;
     custom) custom ;;
-    marko) marko ;;
+    cr34l) cr34l ;;
     standard) standard ;;
     bandscope) bandscope ;;
     broadcast) broadcast ;;
@@ -230,7 +230,7 @@ case "$1" in
         game
         ;;
     *)
-        echo "Usage: BASE=alpine:<tag> $0 {clean|custom|marko|standard|bandscope|broadcast|basic|rescueops|game|all}"
+        echo "Usage: BASE=alpine:<tag> $0 {clean|custom|cr34l|standard|bandscope|broadcast|basic|rescueops|game|all}"
         echo "Examples: BASE=alpine:3.22 … | BASE=alpine:3.21 … | BASE=alpine:3.19 … | BASE=alpine:edge …"
         exit 1
         ;;

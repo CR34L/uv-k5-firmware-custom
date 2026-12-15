@@ -11,7 +11,7 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
 - **`ENABLE_LSB`** – adds LSB as a modulation (cycled after USB, stored per channel as value 3, shown as "LSB").
   The BK4819 has no real sideband selection: its "USB" demodulator passes both sidebands, so LSB uses the same chip
   setup as USB. CHIRP shows such channels as "UNSUPPORTED BY CHIRP"; upstream firmware loads them as FM.
-- Build edition **`marko`**: `./compile-with-docker.sh marko` → `compiled-firmware/f4hwn.marko.packed.bin`.
+- Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
@@ -24,7 +24,7 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
        ENABLE_SMALL_BOLD=0 ENABLE_FEAT_F4HWN_SLEEP=0 ENABLE_AUDIO_BAR=0 \
        ENABLE_SPECTRUM=1 ENABLE_FEAT_F4HWN_SPECTRUM=1 ENABLE_SCAN_RANGES=1 ENABLE_WIDE_RX=1 \
        ENABLE_AM_FIX=1 ENABLE_UART=1 ENABLE_VOX=1 ENABLE_FLASHLIGHT=1 ENABLE_RSSI_BAR=1 \
-       ENABLE_FEAT_F4HWN_SCREENSHOT=0 EDITION_STRING=Marko TARGET=f4hwn.marko
+       ENABLE_FEAT_F4HWN_SCREENSHOT=0 EDITION_STRING=CR34L TARGET=f4hwn.cr34l
   ```
 
 > [!CAUTION]
