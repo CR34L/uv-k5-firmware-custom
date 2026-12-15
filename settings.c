@@ -25,6 +25,9 @@
 #include "driver/eeprom.h"
 #include "misc.h"
 #include "settings.h"
+#ifdef ENABLE_AUTO_MODE
+    #include "app/bandmode.h"
+#endif
 #include "ui/menu.h"
 
 #ifdef ENABLE_FEAT_F4HWN_RESET_CHANNEL
@@ -291,6 +294,8 @@ void SETTINGS_InitEEPROM(void)
     gSetting_F_LOCK            = (Data[0] < F_LOCK_LEN) ? Data[0] : F_LOCK_DEF;
 #ifndef ENABLE_FEAT_F4HWN
     gSetting_350TX             = (Data[1] < 2) ? Data[1] : false;  // was true
+#elif defined(ENABLE_AUTO_MODE)
+    gSetting_AutoMode          = Data[1] & 1u;  // 0x0F41 unused by F4HWN: 0xFF = on, 0xFE = off
 #endif
 #ifdef ENABLE_DTMF_CALLING
     gSetting_KILLED            = (Data[2] < 2) ? Data[2] : false;
@@ -766,6 +771,8 @@ void SETTINGS_SaveSettings(void)
     State[0]  = gSetting_F_LOCK;
 #ifndef ENABLE_FEAT_F4HWN
     State[1]  = gSetting_350TX;
+#elif defined(ENABLE_AUTO_MODE)
+    State[1]  = gSetting_AutoMode ? 0xFF : 0xFE;
 #endif
 #ifdef ENABLE_DTMF_CALLING
     State[2]  = gSetting_KILLED;

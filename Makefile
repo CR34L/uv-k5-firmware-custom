@@ -43,6 +43,7 @@ ENABLE_SCAN_RANGES              ?= 1
 ENABLE_NO_TX_LOCK               ?= 0
 ENABLE_FORK_FIXES               ?= 0
 ENABLE_LSB                      ?= 0
+ENABLE_AUTO_MODE                ?= 0
 
 # ---- CONTRIB MODS ----
 
@@ -150,6 +151,9 @@ ifeq ($(ENABLE_AIRCOPY),1)
 endif
 OBJS += app/app.o
 OBJS += app/chFrScanner.o
+ifeq ($(ENABLE_AUTO_MODE),1)
+	OBJS += app/bandmode.o
+endif
 OBJS += app/common.o
 OBJS += app/dtmf.o
 ifeq ($(ENABLE_REGA),1)
@@ -434,6 +438,9 @@ ifeq ($(ENABLE_FORK_FIXES),1)
 endif
 ifeq ($(ENABLE_LSB),1)
 	CFLAGS  += -DENABLE_LSB
+endif
+ifeq ($(ENABLE_AUTO_MODE),1)
+	CFLAGS  += -DENABLE_AUTO_MODE
 endif
 ifeq ($(ENABLE_DTMF_CALLING),1)
 	CFLAGS  += -DENABLE_DTMF_CALLING

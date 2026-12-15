@@ -41,6 +41,9 @@
 #include "ui/inputbox.h"
 #include "ui/menu.h"
 #include "ui/ui.h"
+#ifdef ENABLE_AUTO_MODE
+    #include "app/bandmode.h"
+#endif
 
 #ifndef ARRAY_SIZE
     #define ARRAY_SIZE(x) (sizeof(x) / sizeof(x[0]))
@@ -235,6 +238,9 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
         #ifdef ENABLE_AUDIO_BAR
             case MENU_MIC_BAR:
         #endif
+#ifdef ENABLE_AUTO_MODE
+        case MENU_AUTO_MODE:
+#endif
         case MENU_BCL:
         case MENU_BEEP:
         case MENU_S_ADD1:
@@ -563,6 +569,12 @@ void MENU_AcceptSetting(void)
             gTxVfo->BUSY_CHANNEL_LOCK = gSubMenuSelection;
             gRequestSaveChannel       = 1;
             return;
+
+#ifdef ENABLE_AUTO_MODE
+        case MENU_AUTO_MODE:
+            gSetting_AutoMode = gSubMenuSelection;
+            break;
+#endif
 
         case MENU_MEM_CH:
             gTxVfo->CHANNEL_SAVE = gSubMenuSelection;
@@ -1090,6 +1102,12 @@ void MENU_ShowCurrentSetting(void)
         case MENU_BCL:
             gSubMenuSelection = gTxVfo->BUSY_CHANNEL_LOCK;
             break;
+
+#ifdef ENABLE_AUTO_MODE
+        case MENU_AUTO_MODE:
+            gSubMenuSelection = gSetting_AutoMode;
+            break;
+#endif
 
         case MENU_MEM_CH:
             #if 0

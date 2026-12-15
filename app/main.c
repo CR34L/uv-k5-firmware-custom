@@ -17,6 +17,9 @@
 #include <string.h>
 
 #include "app/action.h"
+#ifdef ENABLE_AUTO_MODE
+    #include "app/bandmode.h"
+#endif
 #include "app/app.h"
 #include "app/chFrScanner.h"
 #include "app/common.h"
@@ -145,6 +148,9 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
                     gEeprom.VfoInfo[vfo].CHANNEL_SAVE = gEeprom.ScreenChannel[vfo];
 
                     RADIO_SelectVfos();
+#ifdef ENABLE_AUTO_MODE
+                    BANDMODE_Forget(gRxVfo);  // keep the copied channel's mode
+#endif
                     RADIO_ApplyOffset(gRxVfo);
                     RADIO_ConfigureSquelchAndOutputPower(gRxVfo);
                     RADIO_SetupRegisters(true);

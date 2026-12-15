@@ -36,6 +36,9 @@
 #include "radio.h"
 #include "settings.h"
 #include "ui/menu.h"
+#ifdef ENABLE_AUTO_MODE
+    #include "app/bandmode.h"
+#endif
 
 VFO_Info_t    *gTxVfo;
 VFO_Info_t    *gRxVfo;
@@ -404,6 +407,9 @@ void RADIO_ConfigureChannel(const unsigned int VFO, const unsigned int configure
     else if (!IS_MR_CHANNEL(channel))
         pVfo->TX_OFFSET_FREQUENCY = FREQUENCY_RoundToStep(pVfo->TX_OFFSET_FREQUENCY, pVfo->StepFrequency);
 
+#ifdef ENABLE_AUTO_MODE
+    pVfo->Compander = att.compander;  // BANDMODE_Apply() may save the channel from RADIO_ApplyOffset()
+#endif
     RADIO_ApplyOffset(pVfo);
 
     if (IS_MR_CHANNEL(channel))
@@ -664,6 +670,10 @@ void RADIO_ApplyOffset(VFO_Info_t *pInfo)
     }
 
     pInfo->freq_config_TX.Frequency = Frequency;
+
+#ifdef ENABLE_AUTO_MODE
+    BANDMODE_Apply(pInfo);
+#endif
 }
 
 static void RADIO_SelectCurrentVfo(void)

@@ -103,6 +103,9 @@ enum
     MENU_VOL,
     MENU_BAT_TXT,
     MENU_AM,
+#ifdef ENABLE_AUTO_MODE
+    MENU_AUTO_MODE,
+#endif
 #ifdef ENABLE_AM_FIX
     MENU_AM_FIX,
 #endif

@@ -58,6 +58,9 @@ const t_menu_item MenuList[] =
     {"BusyCL",      MENU_BCL           }, // was "BCL"
     {"Compnd",      MENU_COMPAND       },
     {"Mode",        MENU_AM            }, // was "AM"
+#ifdef ENABLE_AUTO_MODE
+    {"AutoMd",      MENU_AUTO_MODE     }, // modulation from band plan (VFO)
+#endif
 #ifdef ENABLE_FEAT_F4HWN
     {"TXLock",      MENU_TX_LOCK       }, 
 #endif
@@ -792,6 +795,9 @@ void UI_DisplayMenu(void)
             #ifdef ENABLE_AM_FIX
                 case MENU_AM_FIX:
             #endif
+        #endif
+        #ifdef ENABLE_AUTO_MODE
+            case MENU_AUTO_MODE:
         #endif
         case MENU_BCL:
         case MENU_BEEP:
