@@ -18,13 +18,15 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
 - **`ENABLE_TX_FM_ANY_MODE`** – PTT also works while receiving in AM/USB/LSB: the BK4819 can only transmit FM, so the
   chip is switched to FM for TX and back to the selected mode for RX (no more "TX DISABLE" in non-FM modes). Note that
   the other station hears FM, not AM/SSB.
+- **`ENABLE_BAND_NAMES`** – in VFO mode the band number ("F3") is replaced by the band the frequency is in: 12m, 11m,
+  10m, 6m, 4m, AIR, 2m, FRN (Freenet), SEA (marine), 70cm, PMR, 23cm. Elsewhere the band number stays.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \

@@ -45,6 +45,7 @@ ENABLE_FORK_FIXES               ?= 0
 ENABLE_LSB                      ?= 0
 ENABLE_AUTO_MODE                ?= 0
 ENABLE_TX_FM_ANY_MODE           ?= 0
+ENABLE_BAND_NAMES               ?= 0
 
 # ---- CONTRIB MODS ----
 
@@ -200,6 +201,9 @@ OBJS += scheduler.o
 OBJS += settings.o
 ifeq ($(ENABLE_AIRCOPY),1)
 	OBJS += ui/aircopy.o
+endif
+ifeq ($(ENABLE_BAND_NAMES),1)
+	OBJS += ui/bandname.o
 endif
 OBJS += ui/battery.o
 ifeq ($(ENABLE_FMRADIO),1)
@@ -445,6 +449,9 @@ ifeq ($(ENABLE_AUTO_MODE),1)
 endif
 ifeq ($(ENABLE_TX_FM_ANY_MODE),1)
 	CFLAGS  += -DENABLE_TX_FM_ANY_MODE
+endif
+ifeq ($(ENABLE_BAND_NAMES),1)
+	CFLAGS  += -DENABLE_BAND_NAMES
 endif
 ifeq ($(ENABLE_DTMF_CALLING),1)
 	CFLAGS  += -DENABLE_DTMF_CALLING

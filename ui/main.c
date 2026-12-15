@@ -33,6 +33,9 @@
 #include "radio.h"
 #include "settings.h"
 #include "ui/helper.h"
+#ifdef ENABLE_BAND_NAMES
+    #include "ui/bandname.h"
+#endif
 #include "ui/inputbox.h"
 #include "ui/main.h"
 #include "ui/ui.h"
@@ -812,6 +815,12 @@ void UI_DisplayMain(void)
             // show the frequency band number
             const unsigned int x = 2;
             char * buf = gEeprom.VfoInfo[vfo_num].pRX->Frequency < _1GHz_in_KHz ? "" : "+";
+#ifdef ENABLE_BAND_NAMES
+            const char *band_name = BANDNAME_Get(gEeprom.VfoInfo[vfo_num].pRX->Frequency);
+            if (band_name)
+                strcpy(String, band_name);  // "2m", "70cm", ... instead of the band number
+            else
+#endif
             sprintf(String, "F%u%s", 1 + gEeprom.ScreenChannel[vfo_num] - FREQ_CHANNEL_FIRST, buf);
             UI_PrintStringSmallNormal(String, x, 0, line + 1);
         }
