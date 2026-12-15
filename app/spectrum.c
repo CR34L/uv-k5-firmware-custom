@@ -1021,9 +1021,18 @@ static void DrawStatus()
 #endif
     GUI_DisplaySmallest(String, 0, 1, true, true);
 
+#ifdef ENABLE_SPECTRUM_SDR_LABELS
+    // the arrow-key step, moved up from the frequency line
+    sprintf(String, "\x7F%u.%02uk", settings.frequencyChangeStep / 100, settings.frequencyChangeStep % 100);
+    GUI_DisplaySmallest(String, 64, 1, true, true);
+#endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     if (fKeyArmed)
+    #ifdef ENABLE_SPECTRUM_SDR_LABELS
+        GUI_DisplaySmallest("F", 104, 1, true, true);
+    #else
         GUI_DisplaySmallest("F", 60, 1, true, true);
+    #endif
 #endif
 
     BOARD_ADC_GetBatteryInfo(&gBatteryVoltages[gBatteryCheckCounter++ % 4],
@@ -1125,6 +1134,23 @@ static void DrawNums()
         GUI_DisplaySmallest(String, 0, 7, false, true);
     }
 
+#ifdef ENABLE_SPECTRUM_SDR_LABELS
+    {   // as on an SDR: lower edge left, center in the middle, upper edge right (all modes)
+        const uint32_t fStart = GetFStart();
+        // GetFEnd() is start + BW only outside center mode (upstream never showed it there)
+        const uint32_t fEnd   = IsCenterMode() ? fStart + GetBW() : GetFEnd();
+        const uint32_t fMid   = fStart + (fEnd - fStart) / 2;
+
+        sprintf(String, "%u.%03u", fStart / 100000, fStart % 100000 / 100);
+        GUI_DisplaySmallest(String, 0, 49, false, true);
+
+        sprintf(String, "%u.%05u", fMid / 100000, fMid % 100000);
+        GUI_DisplaySmallest(String, 64 - strlen(String) * 2, 49, false, true);
+
+        sprintf(String, "%u.%03u", fEnd / 100000, fEnd % 100000 / 100);
+        GUI_DisplaySmallest(String, 128 - strlen(String) * 4, 49, false, true);
+    }
+#else
     if (IsCenterMode())
     {
         sprintf(String, "%u.%05u \x7F%u.%02uk", currentFreq / 100000,
@@ -1144,6 +1170,7 @@ static void DrawNums()
         sprintf(String, "%u.%05u", GetFEnd() / 100000, GetFEnd() % 100000);
         GUI_DisplaySmallest(String, 93, 49, false, true);
     }
+#endif
 }
 
 static void DrawRssiTriggerLevel()
