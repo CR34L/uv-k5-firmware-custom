@@ -18,8 +18,10 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
 - **`ENABLE_TX_FM_ANY_MODE`** – PTT also works while receiving in AM/USB/LSB: the BK4819 can only transmit FM, so the
   chip is switched to FM for TX and back to the selected mode for RX (no more "TX DISABLE" in non-FM modes). Note that
   the other station hears FM, not AM/SSB.
-- **`ENABLE_BAND_NAMES`** – in VFO mode the band number ("F3") is replaced by the band the frequency is in: 12m, 11m,
-  10m, 6m, 4m, AIR, 2m, FRN (Freenet), SEA (marine), 70cm, PMR, 23cm. Elsewhere the band number stays.
+- **`ENABLE_BAND_NAMES`** – in VFO mode the band number ("F3") is replaced by the band the frequency is in:
+  amateur bands 17m, 15m, 12m, 10m, 6m, 4m, 2m, 70cm, 23cm; 11m (CB), BOS (German public safety, 4 m and 2 m),
+  BC (FM broadcast), NAV (VOR/ILS), AIR (airband), SAT (weather satellites), FRN (Freenet), SEA (marine VHF),
+  MIL (military airband), TETR (TETRA), PMR (PMR446), SRD (868 MHz). Elsewhere the band number stays.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)

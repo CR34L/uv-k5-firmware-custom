@@ -32,17 +32,27 @@ typedef struct {
 } BandName_t;
 
 static const BandName_t BandNames[] = {
+    { BN(  18050), BN(  18175), "17m"  },
+    { BN(  21000), BN(  21450), "15m"  },
     { BN(  24875), BN(  25000), "12m"  },
     { BN(  26550), BN(  27425), "11m"  },  // CB
     { BN(  28000), BN(  29700), "10m"  },
     { BN(  50000), BN(  52000), "6m"   },
     { BN(  70000), BN(  70500), "4m"   },
-    { BN( 108000), BN( 137000), "AIR"  },  // airband
+    { BN(  84000), BN(  87275), "BOS"  },  // German public safety, 4 m
+    { BN(  87500), BN( 108000), "BC"   },  // FM broadcast
+    { BN( 108000), BN( 118000), "NAV"  },  // VOR/ILS
+    { BN( 118000), BN( 137000), "AIR"  },  // airband voice
+    { BN( 137000), BN( 138000), "SAT"  },  // weather satellites
     { BN( 144000), BN( 146000), "2m"   },
     { BN( 149025), BN( 149125), "FRN"  },  // Freenet
     { BN( 156000), BN( 162025), "SEA"  },  // marine VHF
+    { BN( 165200), BN( 174000), "BOS"  },  // German public safety, 2 m
+    { BN( 225000), BN( 380000), "MIL"  },  // military airband
+    { BN( 380000), BN( 400000), "TETR" },  // TETRA
     { BN( 430000), BN( 440000), "70cm" },
     { BN( 446000), BN( 446200), "PMR"  },  // PMR446
+    { BN( 863000), BN( 870000), "SRD"  },  // short range devices
     { BN(1240000), BN(1300000), "23cm" },
 };
 
