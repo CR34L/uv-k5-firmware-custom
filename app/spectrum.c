@@ -1230,7 +1230,10 @@ static void OnKeyDown(uint8_t key)
         UpdateRssiTriggerLevel(false);
         break;
     case KEY_5:
-#ifdef ENABLE_SCAN_RANGES
+#ifdef ENABLE_SPECTRUM_FREQ_CENTER
+        // a scan range would block the input: drop it, the entered frequency becomes the center
+        gScanRangeStart = 0;
+#elif defined(ENABLE_SCAN_RANGES)
         if (!gScanRangeStart)
 #endif
             FreqInput();
@@ -1310,6 +1313,13 @@ static void OnKeyDownFreqInput(uint8_t key)
         currentFreq = tempFreq;
         if (currentState == SPECTRUM)
         {
+#ifdef ENABLE_SPECTRUM_FREQ_CENTER
+            {   // the entered frequency is the center of the display, as at start
+                const uint32_t half = (GetStepsCount() / 2) * GetScanStep();
+                if (!IsCenterMode() && tempFreq - F_MIN >= half)  // center mode: already the center
+                    currentFreq = tempFreq - half;
+            }
+#endif
             ResetBlacklist();
             RelaunchScan();
         }
