@@ -63,6 +63,7 @@ marko() {
         rm -f ./compiled-firmware/* && cd /app && make -s \
         ENABLE_NO_TX_LOCK=1 \
         ENABLE_FORK_FIXES=1 \
+        ENABLE_LSB=1 \
         ENABLE_FMRADIO=0 \
         ENABLE_NOAA=0 \
         ENABLE_ALARM=0 \

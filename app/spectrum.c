@@ -72,7 +72,12 @@ static uint8_t blacklistFreqsIdx;
 #endif
 
 const char *bwOptions[] = {"25", "12.5", "6.25"};
+#ifdef ENABLE_LSB
+const uint8_t modulationTypeTuneSteps[MODULATION_UKNOWN] = {
+    [MODULATION_FM] = 100, [MODULATION_AM] = 50, [MODULATION_USB] = 10, [MODULATION_LSB] = 10};
+#else
 const uint8_t modulationTypeTuneSteps[] = {100, 50, 10};
+#endif
 const uint8_t modTypeReg47Values[] = {1, 7, 5};
 
 SpectrumSettings settings = {.stepsCount = STEPS_64,

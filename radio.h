@@ -65,8 +65,20 @@ typedef enum {
     MODULATION_RAW,
 #endif
 
+#ifdef ENABLE_LSB
+    // Same BK4819 setup as USB: its SSB demodulator passes both sidebands,
+    // so LSB only differs in name (stored per channel, shown on screen).
+    MODULATION_LSB,
+#endif
+
     MODULATION_UKNOWN
 } ModulationMode_t;
+
+#ifdef ENABLE_LSB
+    #define MODULATION_IS_SSB(m) ((m) == MODULATION_USB || (m) == MODULATION_LSB)
+#else
+    #define MODULATION_IS_SSB(m) ((m) == MODULATION_USB)
+#endif
 
 extern const char gModulationStr[MODULATION_UKNOWN][4];
 

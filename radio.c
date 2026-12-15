@@ -50,7 +50,11 @@ const char gModulationStr[MODULATION_UKNOWN][4] = {
 
 #ifdef ENABLE_BYP_RAW_DEMODULATORS
     [MODULATION_BYP]="BYP",
-    [MODULATION_RAW]="RAW"
+    [MODULATION_RAW]="RAW",
+#endif
+
+#ifdef ENABLE_LSB
+    [MODULATION_LSB]="LSB",
 #endif
 };
 
@@ -1002,6 +1006,9 @@ void RADIO_SetModulation(ModulationMode_t modulation)
             mod = BK4819_AF_AM;
             break;
         case MODULATION_USB:
+#ifdef ENABLE_LSB
+        case MODULATION_LSB:
+#endif
             mod = BK4819_AF_BASEBAND2;
             break;
 
@@ -1018,7 +1025,7 @@ void RADIO_SetModulation(ModulationMode_t modulation)
     BK4819_SetAF(mod);
 
     BK4819_SetRegValue(afDacGainRegSpec, 0xF);
-    BK4819_WriteRegister(BK4819_REG_3D, modulation == MODULATION_USB ? 0 : 0x2AAB);
+    BK4819_WriteRegister(BK4819_REG_3D, MODULATION_IS_SSB(modulation) ? 0 : 0x2AAB);
     BK4819_SetRegValue(afcDisableRegSpec, modulation != MODULATION_FM);
 
     RADIO_SetupAGC(modulation == MODULATION_AM, false);

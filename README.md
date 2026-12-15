@@ -8,13 +8,16 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
 - **`ENABLE_FORK_FIXES`** – small fixes needed once features are switched off: the hidden menu cursor is looked up
   instead of hard-coded, EEPROM bits of compiled-out settings (sleep time, mic bar) are written back unchanged, and
   side-key menus show NONE for actions that are compiled out.
+- **`ENABLE_LSB`** – adds LSB as a modulation (cycled after USB, stored per channel as value 3, shown as "LSB").
+  The BK4819 has no real sideband selection: its "USB" demodulator passes both sidebands, so LSB uses the same chip
+  setup as USB. CHIRP shows such channels as "UNSUPPORTED BY CHIRP"; upstream firmware loads them as FM.
 - Build edition **`marko`**: `./compile-with-docker.sh marko` → `compiled-firmware/f4hwn.marko.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \
