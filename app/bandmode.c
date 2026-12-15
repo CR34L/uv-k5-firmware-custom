@@ -43,9 +43,10 @@ static const BandMode_t BandModes[] = {
 };
 
 #define SEG_NONE    0xFF  // outside the table (FM)
-#define SEG_UNKNOWN 0xFE  // not seen yet since power-on: keep the stored mode
+#define SEG_UNKNOWN 0xFE  // after a channel copy: keep the channel's mode and filter
+#define SEG_POWERON 0xFD  // not seen yet since power-on: keep the stored mode, AM gets the narrow filter
 
-static uint8_t sLastSegment[2]  = { SEG_UNKNOWN, SEG_UNKNOWN };
+static uint8_t sLastSegment[2]  = { SEG_POWERON, SEG_POWERON };
 static uint8_t sScanBackup[2]   = { 0xFF, 0xFF };  // modulation before a frequency scan, 0xFF = none
 
 static uint8_t VfoIndex(const VFO_Info_t *pInfo)
@@ -87,7 +88,7 @@ void BANDMODE_Apply(VFO_Info_t *pInfo)
         if (sScanBackup[vfo] == 0xFF)
             sScanBackup[vfo] = pInfo->Modulation;
         if (gSetting_AutoMode)
-            pInfo->Modulation = (segment == last || last == SEG_UNKNOWN) ? sScanBackup[vfo] : modulation;
+            pInfo->Modulation = (segment == last || last == SEG_UNKNOWN || last == SEG_POWERON) ? sScanBackup[vfo] : modulation;
         return;
     }
 
@@ -100,6 +101,15 @@ void BANDMODE_Apply(VFO_Info_t *pInfo)
 
     if (!gSetting_AutoMode || last == segment || last == SEG_UNKNOWN)
         return;
+
+    if (last == SEG_POWERON) {  // keep the stored mode; in AM use the narrow filter, as on a band change
+        if (modulation != MODULATION_AM || pInfo->Modulation != MODULATION_AM ||
+            pInfo->CHANNEL_BANDWIDTH == BANDWIDTH_NARROW)
+            return;
+        pInfo->CHANNEL_BANDWIDTH = BANDWIDTH_NARROW;
+        SETTINGS_SaveChannel(pInfo->CHANNEL_SAVE, vfo, pInfo, 1);
+        return;
+    }
 
     // AM (airband) with the narrow filter; back to wide when leaving an AM segment,
     // a narrow filter chosen by hand for FM stays
