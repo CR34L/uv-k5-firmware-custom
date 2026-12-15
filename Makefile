@@ -41,6 +41,7 @@ ENABLE_BYP_RAW_DEMODULATORS     ?= 0
 ENABLE_BLMIN_TMP_OFF            ?= 0
 ENABLE_SCAN_RANGES              ?= 1
 ENABLE_NO_TX_LOCK               ?= 0
+ENABLE_FORK_FIXES               ?= 0
 
 # ---- CONTRIB MODS ----
 
@@ -426,6 +427,9 @@ ifeq ($(ENABLE_SCAN_RANGES),1)
 endif
 ifeq ($(ENABLE_NO_TX_LOCK),1)
 	CFLAGS  += -DENABLE_NO_TX_LOCK
+endif
+ifeq ($(ENABLE_FORK_FIXES),1)
+	CFLAGS  += -DENABLE_FORK_FIXES
 endif
 ifeq ($(ENABLE_DTMF_CALLING),1)
 	CFLAGS  += -DENABLE_DTMF_CALLING

@@ -5,15 +5,20 @@ This is a fork of [F4HWN's firmware](https://github.com/armel/uv-k5-firmware-cus
 Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build unchanged:
 
 - **`ENABLE_NO_TX_LOCK`** – removes the F-Lock band plans and the hidden 350 MHz band switch. TX is only limited by what the BK4819 can do (band table range and chip gap). The stored EEPROM bytes are left untouched, so CHIRP and upstream firmware still read them as before.
+- **`ENABLE_FORK_FIXES`** – small fixes needed once features are switched off: the hidden menu cursor is looked up
+  instead of hard-coded, EEPROM bits of compiled-out settings (sleep time, mic bar) are written back unchanged, and
+  side-key menus show NONE for actions that are compiled out.
 - Build edition **`marko`**: `./compile-with-docker.sh marko` → `compiled-firmware/f4hwn.marko.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
-  plans, DTMF calling, power-on password, REGA, 1750 Hz tone) and adds the spectrum analyzer. Without Docker:
+  plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
+  and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \
+       ENABLE_SMALL_BOLD=0 ENABLE_FEAT_F4HWN_SLEEP=0 ENABLE_AUDIO_BAR=0 \
        ENABLE_SPECTRUM=1 ENABLE_FEAT_F4HWN_SPECTRUM=1 ENABLE_SCAN_RANGES=1 ENABLE_WIDE_RX=1 \
        ENABLE_AM_FIX=1 ENABLE_UART=1 ENABLE_VOX=1 ENABLE_FLASHLIGHT=1 ENABLE_RSSI_BAR=1 \
        ENABLE_FEAT_F4HWN_SCREENSHOT=0 EDITION_STRING=Marko TARGET=f4hwn.marko

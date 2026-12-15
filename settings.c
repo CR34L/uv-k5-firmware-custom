@@ -40,6 +40,12 @@ static const uint32_t gDefaultFrequencyTable[] =
 
 EEPROM_Config_t gEeprom = { 0 };
 
+#if defined(ENABLE_FORK_FIXES) && !defined(ENABLE_AUDIO_BAR)
+static uint8_t sMicBarRaw;   // stored mic bar bit (0x0F47 bit 4), kept when compiled out
+#endif
+#if defined(ENABLE_FORK_FIXES) && defined(ENABLE_FEAT_F4HWN) && !defined(ENABLE_FEAT_F4HWN_SLEEP)
+static uint8_t sSetOffRaw;   // stored sleep time (0x1FF4 bits 1-7), kept when compiled out
+#endif
 #ifdef ENABLE_NO_TX_LOCK
 static uint8_t s350EN_Raw;  // stored 350EN byte, kept for CHIRP/upstream compatibility
 #endif
@@ -310,6 +316,8 @@ void SETTINGS_InitEEPROM(void)
     gSetting_battery_text      = (((Data[7] >> 2) & 3u) <= 2) ? (Data[7] >> 2) & 3 : 2;
     #ifdef ENABLE_AUDIO_BAR
         gSetting_mic_bar       = !!(Data[7] & (1u << 4));
+    #elif defined(ENABLE_FORK_FIXES)
+        sMicBarRaw             = Data[7] & (1u << 4);
     #endif
     #ifndef ENABLE_FEAT_F4HWN
         #ifdef ENABLE_AM_FIX
@@ -391,6 +399,8 @@ void SETTINGS_InitEEPROM(void)
         gSetting_set_tmr = Data[4] & 0x01;
 #ifdef ENABLE_FEAT_F4HWN_SLEEP
         gSetting_set_off = (Data[4] >> 1) > 120 ? 60 : (Data[4] >> 1); 
+#elif defined(ENABLE_FORK_FIXES)
+        sSetOffRaw = Data[4] & 0xFE;
 #endif
 
         // Warning
@@ -780,6 +790,8 @@ void SETTINGS_SaveSettings(void)
     State[7] = (State[7] & ~(3u << 2)) | ((gSetting_battery_text & 3u) << 2);
     #ifdef ENABLE_AUDIO_BAR
         if (!gSetting_mic_bar)           State[7] &= ~(1u << 4);
+    #elif defined(ENABLE_FORK_FIXES)
+        if (!sMicBarRaw)                 State[7] &= ~(1u << 4);
     #endif
     #ifndef ENABLE_FEAT_F4HWN
         #ifdef ENABLE_AM_FIX
@@ -817,6 +829,8 @@ void SETTINGS_SaveSettings(void)
 
 #ifdef ENABLE_FEAT_F4HWN_SLEEP 
     State[4] = (gSetting_set_off << 1) | (gSetting_set_tmr & 0x01);
+#elif defined(ENABLE_FORK_FIXES)
+    State[4] = sSetOffRaw | (gSetting_set_tmr ? (1 << 0) : 0);
 #else
     State[4] = gSetting_set_tmr ? (1 << 0) : 0;
 #endif

@@ -62,6 +62,7 @@ marko() {
     docker run -v "$FIRMWARE_DIR:/app/compiled-firmware" "$IMAGE_NAME" /bin/bash -c "\
         rm -f ./compiled-firmware/* && cd /app && make -s \
         ENABLE_NO_TX_LOCK=1 \
+        ENABLE_FORK_FIXES=1 \
         ENABLE_FMRADIO=0 \
         ENABLE_NOAA=0 \
         ENABLE_ALARM=0 \
@@ -76,6 +77,9 @@ marko() {
         ENABLE_PWRON_PASSWORD=0 \
         ENABLE_REGA=0 \
         ENABLE_TX1750=0 \
+        ENABLE_SMALL_BOLD=0 \
+        ENABLE_FEAT_F4HWN_SLEEP=0 \
+        ENABLE_AUDIO_BAR=0 \
         ENABLE_SPECTRUM=1 \
         ENABLE_FEAT_F4HWN_SPECTRUM=1 \
         ENABLE_SCAN_RANGES=1 \

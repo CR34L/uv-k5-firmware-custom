@@ -167,6 +167,12 @@ void Main(void)
         #ifdef ENABLE_FEAT_F4HWN
             gEeprom.KEY_LOCK = 0;
             SETTINGS_SaveSettings();
+        #ifdef ENABLE_FORK_FIXES
+            // move to hidden section (looked up, so it stays right for any feature set)
+            gMenuCursor = 0;
+            while (MenuList[gMenuCursor].name[0] != '\0' && MenuList[gMenuCursor].menu_id != FIRST_HIDDEN_MENU_ITEM)
+                gMenuCursor++;
+        #else
             #ifndef ENABLE_VOX
                 gMenuCursor = 67; // move to hidden section, fix me if change... !!! Remove VOX and Mic Bar
             #else
@@ -179,6 +185,8 @@ void Main(void)
             #ifdef ENABLE_FEAT_F4HWN_RESCUE_OPS
                 gMenuCursor += 1; // move to hidden section, fix me if change... !!!
             #endif
+        #endif
+
             #ifdef ENABLE_NO_TX_LOCK
                 MENU_ShowCurrentSetting();
             #else

@@ -1358,7 +1358,9 @@ void MENU_ShowCurrentSetting(void)
                 &gEeprom.KEY_M_LONG_PRESS_ACTION};
             uint8_t id = *fun[UI_MENU_GetCurrentMenuId()-MENU_F1SHRT];
 
+#ifdef ENABLE_FORK_FIXES
             gSubMenuSelection = 0; // "NONE" if the stored action is compiled out (it runs FUNCTION_NOP)
+#endif
             for(int i = 0; i < gSubMenu_SIDEFUNCTIONS_size; i++) {
                 if(gSubMenu_SIDEFUNCTIONS[i].id==id) {
                     gSubMenuSelection = i;
