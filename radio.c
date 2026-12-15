@@ -38,9 +38,9 @@
 #include "ui/menu.h"
 #ifdef ENABLE_AUTO_MODE
     #include "app/bandmode.h"
+#endif
 #ifdef ENABLE_BAND_SCAN
     #include "ui/bandname.h"
-#endif
 #endif
 
 VFO_Info_t    *gTxVfo;

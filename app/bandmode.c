@@ -98,10 +98,22 @@ void BANDMODE_Apply(VFO_Info_t *pInfo)
 
     sLastSegment[vfo] = segment;  // tracked even when off, so switching it on changes nothing by itself
 
-    if (!gSetting_AutoMode || last == segment || last == SEG_UNKNOWN || pInfo->Modulation == modulation)
+    if (!gSetting_AutoMode || last == segment || last == SEG_UNKNOWN)
         return;
 
-    pInfo->Modulation = modulation;
+    // AM (airband) with the narrow filter; back to wide when leaving an AM segment,
+    // a narrow filter chosen by hand for FM stays
+    uint8_t bandwidth = pInfo->CHANNEL_BANDWIDTH;
+    if (modulation == MODULATION_AM)
+        bandwidth = BANDWIDTH_NARROW;
+    else if (last != SEG_NONE && BandModes[last].modulation == MODULATION_AM)
+        bandwidth = BANDWIDTH_WIDE;
+
+    if (pInfo->Modulation == modulation && pInfo->CHANNEL_BANDWIDTH == bandwidth)
+        return;
+
+    pInfo->Modulation        = modulation;
+    pInfo->CHANNEL_BANDWIDTH = bandwidth;
 
     // Persist right away, otherwise the next reload from EEPROM brings the old mode back.
     SETTINGS_SaveChannel(pInfo->CHANNEL_SAVE, vfo, pInfo, 1);

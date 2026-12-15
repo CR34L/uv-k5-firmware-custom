@@ -15,6 +15,8 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   (10 m SSB/AM, 6 m SSB, airband AM, 2 m and 70 cm SSB, everything else FM, CB stays FM). It only switches when the
   frequency enters another band plan segment, so a manual choice inside a segment is kept. Memory channels are never
   changed. Setting stored in EEPROM 0x0F41 (unused by F4HWN and CHIRP).
+  Entering an AM segment (airband, 10 m AM) also sets the narrow filter (N), leaving it sets wide (W) again; a narrow
+  filter chosen by hand for FM is kept.
 - **`ENABLE_TX_FM_ANY_MODE`** – PTT also works while receiving in AM/USB/LSB: the BK4819 can only transmit FM, so the
   chip is switched to FM for TX and back to the selected mode for RX (no more "TX DISABLE" in non-FM modes). Note that
   the other station hears FM, not AM/SSB.
