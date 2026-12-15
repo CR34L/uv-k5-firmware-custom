@@ -57,6 +57,10 @@ bool redrawStatus = true;
 bool redrawScreen = false;
 bool newScanStart = true;
 bool preventKeypress = true;
+#ifdef ENABLE_SPECTRUM_CLEAN_UI
+static char    infoText[16];  // a setting just changed, shown for a moment in the frequency line
+static uint8_t infoT;         // 500 ms ticks left
+#endif
 #ifdef ENABLE_SPECTRUM_TAKE_PEAK
 static uint32_t foundFreq;  // last frequency a signal was heard on, taken into the VFO on exit
 #endif
@@ -1025,9 +1029,11 @@ static void DrawStatus()
 #else
     sprintf(String, "%d/%d", settings.dbMin, settings.dbMax);
 #endif
+#ifndef ENABLE_SPECTRUM_CLEAN_UI  // nobody reads the dB range
     GUI_DisplaySmallest(String, 0, 1, true, true);
+#endif
 
-#ifdef ENABLE_SPECTRUM_SDR_LABELS
+#if defined(ENABLE_SPECTRUM_SDR_LABELS) && !defined(ENABLE_SPECTRUM_CLEAN_UI)
     // the arrow-key step, moved up from the frequency line
     sprintf(String, "\x7F%u.%02uk", settings.frequencyChangeStep / 100, settings.frequencyChangeStep % 100);
     GUI_DisplaySmallest(String, 64, 1, true, true);
@@ -1111,6 +1117,20 @@ static void ShowChannelName(uint32_t f)
 
 static void DrawF(uint32_t f)
 {
+#ifdef ENABLE_SPECTRUM_CLEAN_UI
+    // big digits without trailing zeros (at least kHz): 26.455, 145.5125, 118.00833
+    sprintf(String, "%u.%05u", f / 100000, f % 100000);
+    for (char *e = String + strlen(String) - 1; *e == '0' && e[-3] != '.'; e--)
+        *e = '\0';
+    UI_PrintString(String, 0, 0, 0, 8);
+
+    // modulation as an inverted badge, top right
+    const char   *mod = gModulationStr[settings.modulationType];
+    const uint8_t x   = 126 - strlen(mod) * 4;
+    GUI_DisplaySmallest(mod, x, 1, false, true);
+    for (uint8_t i = x - 2; i < 128; i++)
+        gFrameBuffer[0][i] ^= 0x7F;
+#else
     sprintf(String, "%u.%05u", f / 100000, f % 100000);
     UI_PrintStringSmallNormal(String, 8, 127, 0);
 
@@ -1118,6 +1138,7 @@ static void DrawF(uint32_t f)
     GUI_DisplaySmallest(String, 116, 1, false, true);
     sprintf(String, "%4sk", bwOptions[settings.listenBw]);
     GUI_DisplaySmallest(String, 108, 7, false, true);
+#endif
 
 #ifdef ENABLE_FEAT_F4HWN_SPECTRUM
     ShowChannelName(f);
@@ -1127,7 +1148,11 @@ static void DrawF(uint32_t f)
 static void DrawNums()
 {
 
+#ifdef ENABLE_SPECTRUM_CLEAN_UI
+    if (0)  // points and scan step: only shown for a moment when changed
+#else
     if (currentState == SPECTRUM)
+#endif
     {
 #ifdef ENABLE_SCAN_RANGES
         if (gScanRangeStart)
@@ -1154,6 +1179,11 @@ static void DrawNums()
         sprintf(String, "%u.%03u", fStart / 100000, fStart % 100000 / 100);
         GUI_DisplaySmallest(String, 0, 49, false, true);
 
+#ifdef ENABLE_SPECTRUM_CLEAN_UI
+        if (infoT)
+            strcpy(String, infoText);
+        else
+#endif
         sprintf(String, "%u.%05u", fMid / 100000, fMid % 100000);
         GUI_DisplaySmallest(String, 64 - strlen(String) * 2, 49, false, true);
 
@@ -1377,6 +1407,33 @@ static void OnKeyDown(uint8_t key)
     default:
         break;
     }
+#ifdef ENABLE_SPECTRUM_CLEAN_UI
+    switch (key)
+    {   // a setting changed: show its new value in plain text for a moment
+    case KEY_1:
+    case KEY_7:
+        sprintf(infoText, "STEP %u.%02uk", GetScanStep() / 100, GetScanStep() % 100);
+        break;
+    case KEY_2:
+    case KEY_8:
+        sprintf(infoText, "TUNE %u.%02uk", settings.frequencyChangeStep / 100, settings.frequencyChangeStep % 100);
+        break;
+    case KEY_3:
+    case KEY_9:
+        sprintf(infoText, "TOP %d dBm", settings.dbMax);
+        break;
+    case KEY_4:
+        sprintf(infoText, "%u POINTS", GetStepsCount());
+        break;
+    case KEY_6:
+        sprintf(infoText, "FILTER %sk", bwOptions[settings.listenBw]);
+        break;
+    default:
+        return;
+    }
+    infoT        = 4;
+    redrawScreen = true;
+#endif
 }
 
 static void OnKeyDownFreqInput(uint8_t key)
@@ -1859,6 +1916,10 @@ static void Tick()
     if (gNextTimeslice_500ms)
     {
         gNextTimeslice_500ms = false;
+    #ifdef ENABLE_SPECTRUM_CLEAN_UI
+        if (infoT && !--infoT)
+            redrawScreen = true;
+    #endif
 
         // if a lot of steps then it takes long time
         // we don't want to wait for whole scan
