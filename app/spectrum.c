@@ -858,8 +858,14 @@ static void UpdateFreqInput(KEY_Code_t key)
 
     ResetFreqInput();
 
+#ifdef ENABLE_SPECTRUM_FREQ_CENTER
+    // without '*' the first 3 digits are MHz, as in the VFO: 135000 -> 135.000
+    uint8_t dotIndex = freqInputDotIndex ? freqInputDotIndex
+                                         : (freqInputIndex > 3 ? 3 : freqInputIndex);
+#else
     uint8_t dotIndex =
         freqInputDotIndex == 0 ? freqInputIndex : freqInputDotIndex;
+#endif
 
     KEY_Code_t digitKey;
     for (int i = 0; i < 10; ++i)
@@ -1001,6 +1007,10 @@ uint8_t Rssi2Y(uint16_t rssi)
     }
 #endif
 
+#ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
+static bool fKeyArmed;  // F pressed: the next key is a function
+#endif
+
 static void DrawStatus()
 {
 #ifdef SPECTRUM_EXTRA_VALUES
@@ -1010,6 +1020,11 @@ static void DrawStatus()
     sprintf(String, "%d/%d", settings.dbMin, settings.dbMax);
 #endif
     GUI_DisplaySmallest(String, 0, 1, true, true);
+
+#ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
+    if (fKeyArmed)
+        GUI_DisplaySmallest("F", 60, 1, true, true);
+#endif
 
     BOARD_ADC_GetBatteryInfo(&gBatteryVoltages[gBatteryCheckCounter++ % 4],
                              &gBatteryCurrent);
@@ -1188,6 +1203,33 @@ static void DrawArrow(uint8_t x)
 
 static void OnKeyDown(uint8_t key)
 {
+#ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
+    // Digits enter the frequency directly; functions need F first (F + digit = the
+    // digit's function, F + * = trigger level down, F + F cancels).
+    if (!fKeyArmed) {
+        if (key <= KEY_9) {
+    #ifdef ENABLE_SCAN_RANGES
+            gScanRangeStart = 0;  // a scan range would pin the display
+    #endif
+            FreqInput();
+            UpdateFreqInput(key);
+            return;
+        }
+        if (key == KEY_F) {
+            fKeyArmed    = true;
+            redrawStatus = true;
+            return;
+        }
+    }
+    else {
+        fKeyArmed    = false;
+        redrawStatus = true;
+        if (key == KEY_F)
+            return;
+        if (key == KEY_STAR)
+            key = KEY_F;  // the old F function: trigger level down
+    }
+#endif
     switch (key)
     {
     case KEY_3:

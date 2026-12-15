@@ -36,13 +36,17 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   e.g. 10 s is 10 clicks instead of 40. STOP and TIMEOUT (5 s steps) are unchanged; the stored values stay the same.
 - **`ENABLE_SPECTRUM_FREQ_CENTER`** – spectrum: key 5 always opens the frequency input (an active scan range no longer
   blocks it, it is dropped), and the entered frequency becomes the center of the display instead of its left edge.
+  Without `*` the first 3 digits are MHz, as in the VFO (135000 = 135.000 MHz; use `*` for 1 GHz and up: 1240*).
+- **`ENABLE_SPECTRUM_DIRECT_ENTRY`** – spectrum: digits enter the center frequency directly (confirm with MENU);
+  the functions moved behind F: F + digit = the digit's old function, `*` = trigger level up, F + `*` = trigger level
+  down, F + F cancels. An "F" in the status line shows that F is armed.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_SPECTRUM_DIRECT_ENTRY=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \
