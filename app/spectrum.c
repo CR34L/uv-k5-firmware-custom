@@ -1797,7 +1797,13 @@ static void Tick()
     }
 #endif
 
+#ifndef ENABLE_SPECTRUM_FAST_KEYS
+    // Upstream reads the keys only between two full sweeps, and a press needs 3 reads
+    // in a row: up/down etc. took several sweeps (seconds). With the flag they are read
+    // at every measuring point (in every state, so the frequency input entered during a
+    // relaunched sweep can't lock up); a key relaunches the sweep and redraws at once.
     if (!preventKeypress)
+#endif
     {
         HandleUserInput();
     }
