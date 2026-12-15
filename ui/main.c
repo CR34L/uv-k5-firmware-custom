@@ -1124,6 +1124,10 @@ void UI_DisplayMain(void)
                 break;
             }
             default:
+#ifdef ENABLE_TX_FM_ANY_MODE
+                // TX is always FM: leave the place to the TX power bars, as for FM
+                if(gCurrentFunction != FUNCTION_TRANSMIT || activeTxVFO != vfo_num)
+#endif
                 t = gModulationStr[mod];
             break;
         }
