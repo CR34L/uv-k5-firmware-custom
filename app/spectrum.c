@@ -1032,6 +1032,10 @@ static void DrawStatus()
     sprintf(String, "\x7F%u.%02uk", settings.frequencyChangeStep / 100, settings.frequencyChangeStep % 100);
     GUI_DisplaySmallest(String, 64, 1, true, true);
 #endif
+#ifdef ENABLE_SPECTRUM_MONITOR_KEY
+    if (monitorMode)
+        GUI_DisplaySmallest("M", 98, 1, true, true);  // squelch off
+#endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     if (fKeyArmed)
     #ifdef ENABLE_SPECTRUM_SDR_LABELS
@@ -1267,6 +1271,12 @@ static void OnKeyDown(uint8_t key)
             return;
         if (key == KEY_STAR)
             key = KEY_F;  // the old F function: trigger level down
+    #ifdef ENABLE_SPECTRUM_MONITOR_KEY
+        if (key == KEY_SIDE1) {
+            Blacklist();  // F + side key 1: blacklist, also while a signal is heard
+            return;
+        }
+    #endif
     }
 #endif
     switch (key)
@@ -1302,6 +1312,15 @@ static void OnKeyDown(uint8_t key)
             UpdateCurrentFreq(false);
         break;
     case KEY_SIDE1:
+#ifdef ENABLE_SPECTRUM_MONITOR_KEY
+        // while a signal is heard (or monitoring): squelch off/on on this frequency;
+        // the scan settings (trigger level etc.) are untouched, the scan just resumes
+        if (isListening || monitorMode) {
+            monitorMode  = !monitorMode;
+            redrawStatus = true;
+            break;
+        }
+#endif
         Blacklist();
         break;
     case KEY_STAR:
@@ -1910,6 +1929,9 @@ void APP_RunSpectrum()
     vfo = gEeprom.TX_VFO;
 #ifdef ENABLE_FEAT_F4HWN_SPECTRUM
     LoadSettings();
+#endif
+#ifdef ENABLE_SPECTRUM_MONITOR_KEY
+    monitorMode = false;  // each spectrum session starts with the squelch on
 #endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
     // open with the VFO step (it follows the band raster) and 128 points, not with
