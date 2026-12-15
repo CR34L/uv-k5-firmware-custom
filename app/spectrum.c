@@ -57,6 +57,9 @@ bool redrawStatus = true;
 bool redrawScreen = false;
 bool newScanStart = true;
 bool preventKeypress = true;
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+static uint32_t foundFreq;  // last frequency a signal was heard on, taken into the VFO on exit
+#endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
 static bool autoTriggerPending;  // set the trigger level from the noise after the next sweep
 #endif
@@ -1236,6 +1239,12 @@ static void OnKeyDown(uint8_t key)
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     // Digits enter the frequency directly; functions need F first (F + digit = the
     // digit's function, F + * = trigger level down, F + F cancels).
+    if (key == KEY_F && kbd.counter >= 16) {  // F held: trigger level down, repeating
+        fKeyArmed    = false;
+        redrawStatus = true;
+        UpdateRssiTriggerLevel(false);
+        return;
+    }
     if (!fKeyArmed) {
         if (key <= KEY_9) {
     #ifdef ENABLE_SCAN_RANGES
@@ -1713,11 +1722,18 @@ static void UpdateScan()
     }
 #endif
 
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+    UpdatePeakInfoForce();  // show this sweep's strongest signal, not one held from before
+#else
     UpdatePeakInfo();
+#endif
     if (IsPeakOverLevel())
     {
         ToggleRX(true);
         TuneToPeak();
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+        foundFreq = peak.f;
+#endif
         return;
     }
 
@@ -1735,6 +1751,10 @@ static void UpdateStill()
 
     if (IsPeakOverLevel() || monitorMode) {
         ToggleRX(true);
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+        if (IsPeakOverLevel())
+            foundFreq = fMeasure;
+#endif
     }
 }
 
@@ -1817,6 +1837,9 @@ static void Tick()
             {
                 ToggleRX(true);
                 TuneToPeak();
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+                foundFreq = peak.f;
+#endif
                 return;
             }
             redrawScreen = true;
@@ -1871,6 +1894,15 @@ static void Tick()
         redrawScreen = false;
     }
 }
+
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+uint32_t SPECTRUM_TakeFoundFrequency(void)
+{
+    const uint32_t f = foundFreq;
+    foundFreq = 0;
+    return f;
+}
+#endif
 
 void APP_RunSpectrum()
 {

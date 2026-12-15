@@ -277,6 +277,26 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
 #elif defined(ENABLE_SPECTRUM)
                 APP_RunSpectrum();
                 gRequestDisplayScreen = DISPLAY_MAIN;
+    #ifdef ENABLE_SPECTRUM_TAKE_PEAK
+                {   // a signal was heard: the VFO takes its frequency, so PTT transmits there
+                    const uint32_t Frequency = SPECTRUM_TakeFoundFrequency();
+                    if (Frequency && IS_FREQ_CHANNEL(gTxVfo->CHANNEL_SAVE)) {
+                        const FREQUENCY_Band_t band = FREQUENCY_GetBand(Frequency);
+                        if (gTxVfo->Band != band) {  // switch the VFO slot, as frequency entry does
+                            gTxVfo->Band               = band;
+                            gEeprom.ScreenChannel[Vfo] = band + FREQ_CHANNEL_FIRST;
+                            gEeprom.FreqChannel[Vfo]   = band + FREQ_CHANNEL_FIRST;
+                            SETTINGS_SaveVfoIndices();
+                            RADIO_ConfigureChannel(Vfo, VFO_CONFIGURE_RELOAD);
+                        }
+        #ifdef ENABLE_BAND_SCAN
+                        BANDNAME_SetStepFor(gTxVfo, Frequency);
+        #endif
+                        gTxVfo->freq_config_RX.Frequency = Frequency;
+                        gRequestSaveChannel = 1;
+                    }
+                }
+    #endif
 #endif
             }
             else {

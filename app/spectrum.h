@@ -181,6 +181,10 @@ typedef struct PeakInfo
 } PeakInfo;
 
 void APP_RunSpectrum(void);
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+// Frequency of the last signal heard in the spectrum (0 = none), cleared on reading.
+uint32_t SPECTRUM_TakeFoundFrequency(void);
+#endif
 
 #endif /* ifndef SPECTRUM_H */
 
