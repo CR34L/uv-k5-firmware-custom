@@ -32,13 +32,15 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   the bottom. At power on and on a change into another band (F+1, frequency entry, end of a scan) the VFO step is set to
   the band's channel spacing too, so the step shown, the arrow keys and the scan agree; a step chosen by hand stays
   until the band changes or the radio is switched off. A scan range (F + hold 5) still takes precedence; outside the named bands the scan works as upstream.
+- **`ENABLE_SCAN_RESUME_SECONDS`** – menu `ScnRev`: CARRIER steps in whole seconds (1–20 s) instead of 250 ms, so
+  e.g. 10 s is 10 clicks instead of 40. STOP and TIMEOUT (5 s steps) are unchanged; the stored values stay the same.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \

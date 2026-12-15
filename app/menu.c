@@ -1871,6 +1871,31 @@ static void MENU_Key_STAR(const bool bKeyPressed, const bool bKeyHeld)
     gBeepToPlay = BEEP_500HZ_60MS_DOUBLE_BEEP_OPTIONAL;
 }
 
+#ifdef ENABLE_SCAN_RESUME_SECONDS
+// ScnRev: CARRIER in whole seconds (4 x 250 ms) instead of 250 ms steps; STOP and
+// TIMEOUT (5 s steps) unchanged; the stored values stay the same (EEPROM/CHIRP)
+static void __attribute__((noinline)) ScanResumeStep(int8_t Direction)
+{
+    uint8_t sel = gSubMenuSelection;
+
+    if (sel == 0)                       // STOP
+        sel = (Direction > 0) ? 4 : 104;
+    else if (sel <= 80) {               // CARRIER 1..80 x 250 ms
+        sel = (Direction > 0) ? (sel / 4 + 1) * 4 : (sel - 1) / 4 * 4;
+        if (sel > 80)
+            sel = 81;                   // on to TIMEOUT
+    }
+    else {                              // TIMEOUT 81..104 x 5 s
+        sel += Direction;
+        if (sel > 104)
+            sel = 0;
+    }
+
+    gSubMenuSelection     = sel;
+    gRequestDisplayScreen = DISPLAY_MENU;
+}
+#endif
+
 static void MENU_Key_UP_DOWN(bool bKeyPressed, bool bKeyHeld, int8_t Direction)
 {
     uint8_t VFO;
@@ -1950,6 +1975,13 @@ static void MENU_Key_UP_DOWN(bool bKeyPressed, bool bKeyHeld, int8_t Direction)
         gRequestDisplayScreen = DISPLAY_MENU;
         return;
     }
+
+#ifdef ENABLE_SCAN_RESUME_SECONDS
+    if (UI_MENU_GetCurrentMenuId() == MENU_SC_REV) {
+        ScanResumeStep(Direction);
+        return;
+    }
+#endif
 
     VFO = 0;
 

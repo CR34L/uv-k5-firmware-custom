@@ -48,6 +48,7 @@ ENABLE_TX_FM_ANY_MODE           ?= 0
 ENABLE_BAND_NAMES               ?= 0
 ENABLE_BAND_KEY                 ?= 0
 ENABLE_BAND_SCAN                ?= 0
+ENABLE_SCAN_RESUME_SECONDS      ?= 0
 
 # ---- CONTRIB MODS ----
 
@@ -460,6 +461,9 @@ ifeq ($(ENABLE_BAND_KEY),1)
 endif
 ifeq ($(ENABLE_BAND_SCAN),1)
 	CFLAGS  += -DENABLE_BAND_SCAN
+endif
+ifeq ($(ENABLE_SCAN_RESUME_SECONDS),1)
+	CFLAGS  += -DENABLE_SCAN_RESUME_SECONDS
 endif
 ifeq ($(ENABLE_DTMF_CALLING),1)
 	CFLAGS  += -DENABLE_DTMF_CALLING

@@ -921,6 +921,11 @@ void UI_DisplayMenu(void)
             }
             else if(gSubMenuSelection < 81)
             {
+#ifdef ENABLE_SCAN_RESUME_SECONDS
+                if (gSubMenuSelection % 4 == 0)
+                    sprintf(String, "CARRIER\n%02ds", gSubMenuSelection / 4);
+                else
+#endif
                 sprintf(String, "CARRIER\n%02ds:%03dms", ((gSubMenuSelection * 250) / 1000), ((gSubMenuSelection * 250) % 1000));
                 #if !defined(ENABLE_SPECTRUM) || !defined(ENABLE_FMRADIO)
                 //ST7565_Gauge(5, 1, 80, gSubMenuSelection);
