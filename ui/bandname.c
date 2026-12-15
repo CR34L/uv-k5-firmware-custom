@@ -50,7 +50,8 @@ static const BandName_t BandNames[] = {
     { KHZ( 149025), KHZ( 149100),  1250, "FRN"  },  // Freenet, 6 channels
     { KHZ( 156000), KHZ( 162050),  2500, "SEA"  },  // marine VHF
     { KHZ( 165210), KHZ( 174000),  2000, "BOS"  },  // German public safety, 2 m
-    { KHZ( 225000), KHZ( 380000),  2500, "MIL"  },  // military airband
+    { KHZ( 225000), KHZ( 350000),  2500, "MIL"  },  // military airband, split at the
+    { KHZ( 350000), KHZ( 380000),  2500, "MIL"  },  // firmware band edge (VFO slot)
     { KHZ( 380000), KHZ( 400000),  2500, "TETR" },  // TETRA
     { KHZ( 430000), KHZ( 440000),  1250, "70cm" },
     { 44600625u,    KHZ( 446200),  1250, "PMR"  },  // PMR446, 16 channels
@@ -103,23 +104,23 @@ static uint32_t ChannelIndex(uint16_t step, uint32_t offset)
     return offset / step;
 }
 
-bool BANDNAME_ScanNext(uint32_t *frequency, int8_t *direction)
+bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction)
 {
     const BandName_t *band = FindBand(*frequency);
     if (!band)
         return false;
 
-    const uint32_t last = ChannelIndex(band->step, band->upper - 1 - band->lower);
-    int32_t n = (int32_t)ChannelIndex(band->step, *frequency - band->lower) + *direction;
+    const uint32_t offset = *frequency - band->lower;
+    const uint32_t last   = ChannelIndex(band->step, band->upper - 1 - band->lower);
+    int32_t n = ChannelIndex(band->step, offset);   // channel at or below the frequency
 
-    if (n > (int32_t)last) {         // top reached: turn round
-        *direction = -1;
-        n = last ? last - 1 : 0;
-    }
-    else if (n < 0) {                // bottom reached: turn round
-        *direction = 1;
-        n = last ? 1 : 0;
-    }
+    if (direction > 0 || ChannelOffset(band->step, n) == offset)
+        n += direction;                              // off-grid going down: take the floor channel
+
+    if (n > (int32_t)last)
+        n = 0;                                       // top reached: start again at the bottom
+    else if (n < 0)
+        n = last;                                    // bottom reached (scanning down): from the top
 
     *frequency = band->lower + ChannelOffset(band->step, n);
     return true;

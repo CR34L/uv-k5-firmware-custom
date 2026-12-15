@@ -31,9 +31,9 @@ const char *BANDNAME_Get(uint32_t frequency);
 uint32_t BANDNAME_NextStart(uint32_t frequency);
 
 // Next channel of a frequency scan inside the named band of *frequency, at the
-// band's channel spacing; at the band edges *direction is reversed (scan goes
-// back and forth). Returns false (nothing changed) outside the named bands.
-bool BANDNAME_ScanNext(uint32_t *frequency, int8_t *direction);
+// band's channel spacing; past the band edge it wraps to the other edge.
+// Returns false (nothing changed) outside the named bands.
+bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction);
 
 #endif
 

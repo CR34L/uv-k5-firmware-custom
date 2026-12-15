@@ -26,8 +26,8 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   wrapping from 23cm to 17m) instead of the firmware's band slots F1–F7. In channel mode F+1 still copies the channel
   to the VFO.
 - **`ENABLE_BAND_SCAN`** – a frequency scan started inside a named band stays in that band and steps at its channel
-  spacing (e.g. 11m 10 kHz, 2m/70cm 12.5 kHz, AIR 8.33 kHz, BC 100 kHz), turning round at the band edges (back and
-  forth). A scan range (F + hold 5) still takes precedence; outside the named bands the scan works as upstream.
+  spacing (e.g. 11m 10 kHz, 2m/70cm 12.5 kHz, AIR 8.33 kHz, BC 100 kHz); at the top of the band it starts again at
+  the bottom. A scan range (F + hold 5) still takes precedence; outside the named bands the scan works as upstream.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
