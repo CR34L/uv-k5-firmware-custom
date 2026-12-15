@@ -29,9 +29,9 @@
 #include "app/generic.h"
 #include "app/main.h"
 #include "app/scanner.h"
-#ifdef ENABLE_BAND_KEY
+#if defined(ENABLE_BAND_KEY) || defined(ENABLE_BAND_SCAN)
     #ifndef ENABLE_BAND_NAMES
-        #error "ENABLE_BAND_KEY needs ENABLE_BAND_NAMES (band table)"
+        #error "ENABLE_BAND_KEY/ENABLE_BAND_SCAN need ENABLE_BAND_NAMES (band table)"
     #endif
     #include "ui/bandname.h"
 #endif
@@ -157,6 +157,9 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
 #ifdef ENABLE_AUTO_MODE
                     BANDMODE_Forget(gRxVfo);  // keep the copied channel's mode
 #endif
+#ifdef ENABLE_BAND_SCAN
+                    BANDNAME_ForgetStep(gRxVfo);  // and its step
+#endif
                     RADIO_ApplyOffset(gRxVfo);
                     RADIO_ConfigureSquelchAndOutputPower(gRxVfo);
                     RADIO_SetupRegisters(true);
@@ -173,7 +176,7 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
 
 #ifdef ENABLE_BAND_KEY
             {   // step through the named bands (ui/bandname.c) instead of the band slots
-                uint32_t Frequency = BANDNAME_NextStart(gTxVfo->freq_config_RX.Frequency);
+                const uint32_t Frequency = BANDNAME_NextStart(gTxVfo->freq_config_RX.Frequency);
                 const FREQUENCY_Band_t band = FREQUENCY_GetBand(Frequency);
 
                 if (gTxVfo->Band != band) {  // switch the VFO slot, as frequency entry does
@@ -184,7 +187,8 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
                     RADIO_ConfigureChannel(Vfo, VFO_CONFIGURE_RELOAD);
                 }
 
-                gTxVfo->freq_config_RX.Frequency = FREQUENCY_RoundToStep(Frequency, gTxVfo->StepFrequency);
+                // the band start is on the band's own grid: no rounding to the old step
+                gTxVfo->freq_config_RX.Frequency = Frequency;
                 gRequestSaveChannel   = 1;
                 gRequestDisplayScreen = DISPLAY_MAIN;
                 if (beep)

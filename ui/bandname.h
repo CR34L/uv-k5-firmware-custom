@@ -35,6 +35,14 @@ uint32_t BANDNAME_NextStart(uint32_t frequency);
 // Returns false (nothing changed) outside the named bands.
 bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction);
 
+#ifdef ENABLE_BAND_SCAN
+#include "radio.h"
+// On a change into another named band, set the VFO step to the band's channel
+// spacing (called from RADIO_ApplyOffset); Forget keeps the current step once.
+void BANDNAME_ApplyStep(VFO_Info_t *pInfo);
+void BANDNAME_ForgetStep(const VFO_Info_t *pInfo);
+#endif
+
 #endif
 
 #endif

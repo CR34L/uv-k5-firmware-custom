@@ -19,6 +19,11 @@
 #include <stddef.h>
 #include "misc.h"
 #include "ui/bandname.h"
+#ifdef ENABLE_BAND_SCAN
+    #include "app/chFrScanner.h"
+    #include "frequencies.h"
+    #include "settings.h"
+#endif
 
 // Band edges in 10 Hz units (like VFO frequencies): lower edge = first
 // channel, upper edge exclusive. step = channel spacing in 10 Hz units
@@ -124,6 +129,44 @@ bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction)
 
     *frequency = band->lower + ChannelOffset(band->step, n);
     return true;
+}
+
+#define BAND_UNKNOWN 0xFE  // not seen yet (after power on / channel copy)
+#define BAND_NONE    0xFF  // in no named band
+
+static uint8_t sLastBand[2] = {BAND_UNKNOWN, BAND_UNKNOWN};
+
+void BANDNAME_ApplyStep(VFO_Info_t *pInfo)
+{
+    if (!IS_FREQ_CHANNEL(pInfo->CHANNEL_SAVE) || gScanStateDir != SCAN_OFF)
+        return;
+
+    const uint8_t vfo = (pInfo == &gEeprom.VfoInfo[1]) ? 1 : 0;
+    const BandName_t *band = FindBand(pInfo->FrequencyReverse ? pInfo->freq_config_TX.Frequency
+                                                              : pInfo->freq_config_RX.Frequency);
+    const uint8_t index = band ? (uint8_t)(band - BandNames) : BAND_NONE;
+    const uint8_t last  = sLastBand[vfo];
+
+    sLastBand[vfo] = index;
+
+    // only on a band change, so a step chosen by hand stays until the band changes
+    if (!band || last == index || last == BAND_UNKNOWN || pInfo->StepFrequency == band->step)
+        return;
+
+    for (uint8_t i = 0; i < STEP_N_ELEM; i++) {
+        if (gStepFrequencyTable[i] == band->step) {
+            pInfo->STEP_SETTING  = i;
+            pInfo->StepFrequency = band->step;
+            // persist, otherwise the next reload from EEPROM brings the old step back
+            SETTINGS_SaveChannel(pInfo->CHANNEL_SAVE, vfo, pInfo, 1);
+            break;
+        }
+    }
+}
+
+void BANDNAME_ForgetStep(const VFO_Info_t *pInfo)
+{
+    sLastBand[(pInfo == &gEeprom.VfoInfo[1]) ? 1 : 0] = BAND_UNKNOWN;
 }
 #endif
 

@@ -240,7 +240,8 @@ static void NextFreqChannel(void)
 #endif
 #ifdef ENABLE_BAND_SCAN
     // inside a named band: stay in it, at its channel spacing, wrapping round
-    if (!BANDNAME_ScanNext(&gRxVfo->freq_config_RX.Frequency, gScanStateDir))
+    // (only if the scan started in it, so a scan from outside doesn't get caught in a band)
+    if (!BANDNAME_Get(initialFrqOrChan) || !BANDNAME_ScanNext(&gRxVfo->freq_config_RX.Frequency, gScanStateDir))
 #endif
         gRxVfo->freq_config_RX.Frequency = APP_SetFrequencyByStep(gRxVfo, gScanStateDir);
 
