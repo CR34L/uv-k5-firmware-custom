@@ -19,6 +19,7 @@
 
 #ifdef ENABLE_BAND_NAMES
 
+#include <stdbool.h>
 #include <stdint.h>
 
 // Short band name ("2m", "70cm", "AIR", ...) for a frequency in 10 Hz units,
@@ -28,6 +29,11 @@ const char *BANDNAME_Get(uint32_t frequency);
 // Lower edge (10 Hz units) of the next band in the table above the frequency,
 // wrapping to the first band (F+1 in VFO mode with ENABLE_BAND_KEY).
 uint32_t BANDNAME_NextStart(uint32_t frequency);
+
+// Next channel of a frequency scan inside the named band of *frequency, at the
+// band's channel spacing; at the band edges *direction is reversed (scan goes
+// back and forth). Returns false (nothing changed) outside the named bands.
+bool BANDNAME_ScanNext(uint32_t *frequency, int8_t *direction);
 
 #endif
 

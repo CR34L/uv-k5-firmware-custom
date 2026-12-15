@@ -20,62 +20,110 @@
 #include "misc.h"
 #include "ui/bandname.h"
 
-// Edges in 25 kHz units (fits uint16_t up to 1638 MHz), rounded outwards,
-// lower edge inclusive, upper edge exclusive. Names are at most 4 characters
-// (the space left of the big frequency digits).
-#define BN(khz) ((uint16_t)((khz) / 25))
+// Band edges in 10 Hz units (like VFO frequencies): lower edge = first
+// channel, upper edge exclusive. step = channel spacing in 10 Hz units
+// (833 = 8.33 kHz airband grid), used by ENABLE_BAND_SCAN. Names are at most
+// 4 characters (the space left of the big frequency digits).
+#define KHZ(khz) ((uint32_t)(khz) * 100u)
 
 typedef struct {
-    uint16_t lower;
-    uint16_t upper;
+    uint32_t lower;
+    uint32_t upper;
+    uint16_t step;
     char     name[5];
 } BandName_t;
 
 static const BandName_t BandNames[] = {
-    { BN(  18050), BN(  18175), "17m"  },
-    { BN(  21000), BN(  21450), "15m"  },
-    { BN(  24875), BN(  25000), "12m"  },
-    { BN(  26550), BN(  27425), "11m"  },  // CB
-    { BN(  28000), BN(  29700), "10m"  },
-    { BN(  50000), BN(  52000), "6m"   },
-    { BN(  70000), BN(  70500), "4m"   },
-    { BN(  84000), BN(  87275), "BOS"  },  // German public safety, 4 m
-    { BN(  87500), BN( 108000), "BC"   },  // FM broadcast
-    { BN( 108000), BN( 118000), "NAV"  },  // VOR/ILS
-    { BN( 118000), BN( 137000), "AIR"  },  // airband voice
-    { BN( 137000), BN( 138000), "SAT"  },  // weather satellites
-    { BN( 144000), BN( 146000), "2m"   },
-    { BN( 149025), BN( 149125), "FRN"  },  // Freenet
-    { BN( 156000), BN( 162025), "SEA"  },  // marine VHF
-    { BN( 165200), BN( 174000), "BOS"  },  // German public safety, 2 m
-    { BN( 225000), BN( 380000), "MIL"  },  // military airband
-    { BN( 380000), BN( 400000), "TETR" },  // TETRA
-    { BN( 430000), BN( 440000), "70cm" },
-    { BN( 446000), BN( 446200), "PMR"  },  // PMR446
-    { BN( 863000), BN( 870000), "SRD"  },  // short range devices
-    { BN(1240000), BN(1300000), "23cm" },
+    { KHZ(  18068), KHZ(  18168),   500, "17m"  },
+    { KHZ(  21000), KHZ(  21450),   500, "15m"  },
+    { KHZ(  24890), KHZ(  24990),   500, "12m"  },
+    { KHZ(  26565), KHZ(  27415),  1000, "11m"  },  // CB, 80 channels
+    { KHZ(  28000), KHZ(  29700),  1000, "10m"  },
+    { KHZ(  50000), KHZ(  52000),  1000, "6m"   },
+    { KHZ(  70000), KHZ(  70500),  1250, "4m"   },
+    { KHZ(  84015), KHZ(  87275),  2000, "BOS"  },  // German public safety, 4 m
+    { KHZ(  87500), KHZ( 108000), 10000, "BC"   },  // FM broadcast
+    { KHZ( 108000), KHZ( 118000),  5000, "NAV"  },  // VOR/ILS
+    { KHZ( 118000), KHZ( 137000),   833, "AIR"  },  // airband voice, 8.33 kHz
+    { KHZ( 137000), KHZ( 138000),   500, "SAT"  },  // weather satellites
+    { KHZ( 144000), KHZ( 146000),  1250, "2m"   },
+    { KHZ( 149025), KHZ( 149100),  1250, "FRN"  },  // Freenet, 6 channels
+    { KHZ( 156000), KHZ( 162050),  2500, "SEA"  },  // marine VHF
+    { KHZ( 165210), KHZ( 174000),  2000, "BOS"  },  // German public safety, 2 m
+    { KHZ( 225000), KHZ( 380000),  2500, "MIL"  },  // military airband
+    { KHZ( 380000), KHZ( 400000),  2500, "TETR" },  // TETRA
+    { KHZ( 430000), KHZ( 440000),  1250, "70cm" },
+    { 44600625u,    KHZ( 446200),  1250, "PMR"  },  // PMR446, 16 channels
+    { KHZ( 863000), KHZ( 870000),  2500, "SRD"  },  // short range devices
+    { KHZ(1240000), KHZ(1300000),  2500, "23cm" },
 };
 
-const char *BANDNAME_Get(uint32_t frequency)
+static const BandName_t *FindBand(uint32_t frequency)
 {
-    const uint16_t f = frequency / 2500;  // 10 Hz -> 25 kHz units
-
     for (uint8_t i = 0; i < ARRAY_SIZE(BandNames); i++)
-        if (f >= BandNames[i].lower && f < BandNames[i].upper)
-            return BandNames[i].name;
+        if (frequency >= BandNames[i].lower && frequency < BandNames[i].upper)
+            return &BandNames[i];
 
     return NULL;
 }
 
+const char *BANDNAME_Get(uint32_t frequency)
+{
+    const BandName_t *band = FindBand(frequency);
+    return band ? band->name : NULL;
+}
+
+#ifdef ENABLE_BAND_KEY
 uint32_t BANDNAME_NextStart(uint32_t frequency)
 {
-    const uint16_t f = frequency / 2500;
-
     for (uint8_t i = 0; i < ARRAY_SIZE(BandNames); i++)
-        if (BandNames[i].lower > f)
-            return BandNames[i].lower * 2500u;
+        if (BandNames[i].lower > frequency)
+            return BandNames[i].lower;
 
-    return BandNames[0].lower * 2500u;
+    return BandNames[0].lower;
 }
+#endif
+
+#ifdef ENABLE_BAND_SCAN
+// Offset of channel n from the band's lower edge. The 8.33 kHz grid repeats
+// every 3 channels (25 kHz), so it is computed per 25 kHz block to avoid drift.
+static uint32_t ChannelOffset(uint16_t step, uint32_t n)
+{
+    if (step == 833)
+        return n / 3 * 2500 + n % 3 * 833;
+    return n * step;
+}
+
+static uint32_t ChannelIndex(uint16_t step, uint32_t offset)
+{
+    if (step == 833) {
+        const uint32_t sub = (offset % 2500) / 833;  // 2499 would give 3
+        return offset / 2500 * 3 + (sub > 2 ? 2 : sub);
+    }
+    return offset / step;
+}
+
+bool BANDNAME_ScanNext(uint32_t *frequency, int8_t *direction)
+{
+    const BandName_t *band = FindBand(*frequency);
+    if (!band)
+        return false;
+
+    const uint32_t last = ChannelIndex(band->step, band->upper - 1 - band->lower);
+    int32_t n = (int32_t)ChannelIndex(band->step, *frequency - band->lower) + *direction;
+
+    if (n > (int32_t)last) {         // top reached: turn round
+        *direction = -1;
+        n = last ? last - 1 : 0;
+    }
+    else if (n < 0) {                // bottom reached: turn round
+        *direction = 1;
+        n = last ? 1 : 0;
+    }
+
+    *frequency = band->lower + ChannelOffset(band->step, n);
+    return true;
+}
+#endif
 
 #endif

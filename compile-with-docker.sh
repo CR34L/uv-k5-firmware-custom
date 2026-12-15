@@ -68,6 +68,7 @@ cr34l() {
         ENABLE_TX_FM_ANY_MODE=1 \
         ENABLE_BAND_NAMES=1 \
         ENABLE_BAND_KEY=1 \
+        ENABLE_BAND_SCAN=1 \
         ENABLE_FMRADIO=0 \
         ENABLE_NOAA=0 \
         ENABLE_ALARM=0 \
