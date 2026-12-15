@@ -22,13 +22,16 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   amateur bands 17m, 15m, 12m, 10m, 6m, 4m, 2m, 70cm, 23cm; 11m (CB), BOS (German public safety, 4 m and 2 m),
   BC (FM broadcast), NAV (VOR/ILS), AIR (airband), SAT (weather satellites), FRN (Freenet), SEA (marine VHF),
   MIL (military airband), TETR (TETRA), PMR (PMR446), SRD (868 MHz). Elsewhere the band number stays.
+- **`ENABLE_BAND_KEY`** – F+1 in VFO mode steps through the named bands above (to the lower edge of the next band,
+  wrapping from 23cm to 17m) instead of the firmware's band slots F1–F7. In channel mode F+1 still copies the channel
+  to the VFO.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \

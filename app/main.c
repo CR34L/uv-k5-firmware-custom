@@ -29,6 +29,12 @@
 #include "app/generic.h"
 #include "app/main.h"
 #include "app/scanner.h"
+#ifdef ENABLE_BAND_KEY
+    #ifndef ENABLE_BAND_NAMES
+        #error "ENABLE_BAND_KEY needs ENABLE_BAND_NAMES (band table)"
+    #endif
+    #include "ui/bandname.h"
+#endif
 
 #ifdef ENABLE_SPECTRUM
 #include "app/spectrum.h"
@@ -165,6 +171,27 @@ static void processFKeyFunction(const KEY_Code_t Key, const bool beep)
                 return;
             }
 
+#ifdef ENABLE_BAND_KEY
+            {   // step through the named bands (ui/bandname.c) instead of the band slots
+                uint32_t Frequency = BANDNAME_NextStart(gTxVfo->freq_config_RX.Frequency);
+                const FREQUENCY_Band_t band = FREQUENCY_GetBand(Frequency);
+
+                if (gTxVfo->Band != band) {  // switch the VFO slot, as frequency entry does
+                    gTxVfo->Band               = band;
+                    gEeprom.ScreenChannel[Vfo] = band + FREQ_CHANNEL_FIRST;
+                    gEeprom.FreqChannel[Vfo]   = band + FREQ_CHANNEL_FIRST;
+                    SETTINGS_SaveVfoIndices();
+                    RADIO_ConfigureChannel(Vfo, VFO_CONFIGURE_RELOAD);
+                }
+
+                gTxVfo->freq_config_RX.Frequency = FREQUENCY_RoundToStep(Frequency, gTxVfo->StepFrequency);
+                gRequestSaveChannel   = 1;
+                gRequestDisplayScreen = DISPLAY_MAIN;
+                if (beep)
+                    gBeepToPlay = BEEP_1KHZ_60MS_OPTIONAL;
+                break;
+            }
+#endif
 #ifdef ENABLE_WIDE_RX
             if(gTxVfo->Band == BAND7_470MHz && gTxVfo->pRX->Frequency < _1GHz_in_KHz) {
                     gTxVfo->pRX->Frequency = _1GHz_in_KHz;

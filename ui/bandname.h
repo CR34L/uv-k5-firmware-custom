@@ -25,6 +25,10 @@
 // or NULL if the frequency is in no known band (caller shows "F<n>").
 const char *BANDNAME_Get(uint32_t frequency);
 
+// Lower edge (10 Hz units) of the next band in the table above the frequency,
+// wrapping to the first band (F+1 in VFO mode with ENABLE_BAND_KEY).
+uint32_t BANDNAME_NextStart(uint32_t frequency);
+
 #endif
 
 #endif

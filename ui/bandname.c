@@ -67,4 +67,15 @@ const char *BANDNAME_Get(uint32_t frequency)
     return NULL;
 }
 
+uint32_t BANDNAME_NextStart(uint32_t frequency)
+{
+    const uint16_t f = frequency / 2500;
+
+    for (uint8_t i = 0; i < ARRAY_SIZE(BandNames); i++)
+        if (BandNames[i].lower > f)
+            return BandNames[i].lower * 2500u;
+
+    return BandNames[0].lower * 2500u;
+}
+
 #endif
