@@ -1268,11 +1268,36 @@ static void DrawArrow(uint8_t x)
     }
 }
 
+#ifdef ENABLE_SPECTRUM_PTT_TX
+    #ifndef ENABLE_SPECTRUM_TAKE_PEAK
+        #error "ENABLE_SPECTRUM_PTT_TX needs ENABLE_SPECTRUM_TAKE_PEAK"
+    #endif
+// PTT = talk: leave the spectrum like EXIT; the VFO takes the shown frequency
+// (app/main.c) and the main loop sees the still held PTT and transmits there.
+static void LeaveToTransmit(void)
+{
+#ifdef ENABLE_FEAT_F4HWN_SPECTRUM
+    SaveSettings();
+#endif
+#ifdef ENABLE_FEAT_F4HWN_RESUME_STATE
+    gEeprom.CURRENT_STATE = 0;
+    SETTINGS_WriteCurrentState();
+#endif
+    DeInitSpectrum();
+}
+#endif
+
 static void OnKeyDown(uint8_t key)
 {
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     // Digits enter the frequency directly; functions need F first (F + digit = the
     // digit's function, F + * = trigger level down, F + F cancels).
+#ifdef ENABLE_SPECTRUM_PTT_TX
+    if (key == KEY_PTT && !fKeyArmed) {  // talk on the shown frequency; F + PTT = still view
+        LeaveToTransmit();
+        return;
+    }
+#endif
     if (key == KEY_F && kbd.counter >= 16) {  // F held: trigger level down, repeating
         fKeyArmed    = false;
         redrawStatus = true;
@@ -1541,6 +1566,11 @@ void OnKeyDownStill(KEY_Code_t key)
         ToggleBacklight();
         break;
     case KEY_PTT:
+#ifdef ENABLE_SPECTRUM_PTT_TX
+        foundFreq = fMeasure;  // talk on the frequency of the still view
+        LeaveToTransmit();
+        break;
+#endif
         // TODO: start transmit
         /* BK4819_ToggleGpioOut(BK4819_GPIO6_PIN2_GREEN, false);
         BK4819_ToggleGpioOut(BK4819_GPIO5_PIN1_RED, true); */
