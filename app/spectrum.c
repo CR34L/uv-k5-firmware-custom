@@ -1055,11 +1055,16 @@ static uint8_t  starState;  // F + *: 1 = held, short or long not known yet; 2 =
 #endif
 
 #ifdef ENABLE_SPECTRUM_BAND_HOP
-// "2m Band Scan" readable at the top left while the band scan runs
+// "2m Scan 80%" readable at the top left while the band scan runs; the percentage
+// is how much of the band the windows have covered so far in this round
 static void DrawHopLabel(void)
 {
     if (hopOn) {
-        sprintf(String, "%s Band Scan", BANDNAME_Get(hopLo));
+        uint32_t end = GetFStart() + GetBW();  // GetFEnd() is off in center mode
+        if (end > hopHi)
+            end = hopHi;
+        const uint32_t done = end > hopLo ? end - hopLo : 0;
+        sprintf(String, "%s Scan %u%%", BANDNAME_Get(hopLo), (unsigned)(done * 100 / (hopHi - hopLo)));
         UI_PrintStringSmallBufferNormal(String, gStatusLine);
     }
 }
