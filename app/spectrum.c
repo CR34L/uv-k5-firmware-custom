@@ -1054,6 +1054,17 @@ static uint8_t  starState;  // F + *: 1 = held, short or long not known yet; 2 =
 #endif
 #endif
 
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+// "2m Band Scan" readable at the top left while the band scan runs
+static void DrawHopLabel(void)
+{
+    if (hopOn) {
+        sprintf(String, "%s Band Scan", BANDNAME_Get(hopLo));
+        UI_PrintStringSmallBufferNormal(String, gStatusLine);
+    }
+}
+#endif
+
 static void DrawStatus()
 {
 #ifdef SPECTRUM_EXTRA_VALUES
@@ -1076,8 +1087,7 @@ static void DrawStatus()
         GUI_DisplaySmallest("M", 98, 1, true, true);  // squelch off
 #endif
 #ifdef ENABLE_SPECTRUM_BAND_HOP
-    if (hopOn)
-        GUI_DisplaySmallest("BAND", 78, 1, true, true);
+    DrawHopLabel();
 #endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     if (fKeyArmed)
@@ -1148,6 +1158,9 @@ static void ShowChannelName(uint32_t f)
     {
         memset(&gStatusLine[36], 0, 100 - 28);
     }
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    DrawHopLabel();  // the line above cleared part of it
+#endif
     ST7565_BlitStatusLine();
 }
 #endif

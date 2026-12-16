@@ -67,8 +67,8 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   SetLck are gone, as is the side key action "LOCK KEYPAD"; a lock stored by older firmware is ignored.
 - **`ENABLE_SPECTRUM_MOD_KEY`** – spectrum: side key 2 switches the modulation (FM → AM → USB → LSB) instead of
   toggling the backlight, which simply stays on. F + 0 still works too.
-- **`ENABLE_SPECTRUM_BAND_HOP`** – spectrum band scan: F, then hold * (SCAN) switches it on or off ("BAND" in the status
-  line). After every sweep without a signal the window moves on by its own width, as if the arrow key were pressed,
+- **`ENABLE_SPECTRUM_BAND_HOP`** – spectrum band scan: F, then hold * (SCAN) switches it on or off ("2m Band Scan" etc. in
+  the status line). After every sweep without a signal the window moves on by its own width, as if the arrow key were pressed,
   and from the band end it wraps to the band start; a signal stops it there as usual. Works inside the named bands.
   F + * pressed briefly still lowers the trigger level.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
