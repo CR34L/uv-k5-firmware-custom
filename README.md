@@ -44,7 +44,7 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   center (middle) and the upper edge (right) in every mode; the arrow-key step moved to the status line.
 - **`ENABLE_SPECTRUM_FAST_KEYS`** – spectrum: keys are read at every measuring point instead of only between full
   sweeps, so up/down and the other keys react at once (upstream needed several sweeps, i.e. seconds).
-- **`ENABLE_SPECTRUM_AUTO_LEVEL`** – spectrum: opens with the VFO step (which follows the band raster) and 128 points
+- **`ENABLE_SPECTRUM_AUTO_LEVEL`** (also: the spectrum opens with the VFO's filter, narrow on AIR) – spectrum: opens with the VFO step (which follows the band raster) and 128 points
   instead of the step saved last time, and after opening or entering a frequency sets the trigger level from the noise
   of the first sweep (mean + 8 dB); `*` / F + `*` still adjust it. Holding `*` raises the trigger level, holding F
   lowers it (repeating); a short F is still the function key.

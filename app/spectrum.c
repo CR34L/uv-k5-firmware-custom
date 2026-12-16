@@ -2251,6 +2251,10 @@ void APP_RunSpectrum()
     RADIO_SetModulation(settings.modulationType = gTxVfo->Modulation);
 
 #ifdef ENABLE_FEAT_F4HWN_SPECTRUM
+    #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+    // listen with the VFO's filter: AutoMd sets narrow on AIR, wide AM only adds noise
+    settings.listenBw = gTxVfo->CHANNEL_BANDWIDTH == BANDWIDTH_NARROW ? BK4819_FILTER_BW_NARROW : BK4819_FILTER_BW_WIDE;
+    #endif
     BK4819_SetFilterBandwidth(settings.listenBw, false);
 #else
     BK4819_SetFilterBandwidth(settings.listenBw = BK4819_FILTER_BW_WIDE, false);
