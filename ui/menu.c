@@ -61,7 +61,7 @@ const t_menu_item MenuList[] =
 #ifdef ENABLE_AUTO_MODE
     {"AutoMd",      MENU_AUTO_MODE     }, // modulation from band plan (VFO)
 #endif
-#ifdef ENABLE_FEAT_F4HWN
+#if defined(ENABLE_FEAT_F4HWN) && !defined(ENABLE_NO_TX_LOCK)  // no band plan: nothing to lock
     {"TXLock",      MENU_TX_LOCK       }, 
 #endif
     {"ScAdd1",      MENU_S_ADD1        },

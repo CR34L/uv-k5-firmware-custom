@@ -4,7 +4,7 @@ This is a fork of [F4HWN's firmware](https://github.com/armel/uv-k5-firmware-cus
 
 Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build unchanged:
 
-- **`ENABLE_NO_TX_LOCK`** – removes the F-Lock band plans and the hidden 350 MHz band switch. TX is only limited by what the BK4819 can do (band table range and chip gap). The stored EEPROM bytes are left untouched, so CHIRP and upstream firmware still read them as before.
+- **`ENABLE_NO_TX_LOCK`** – removes the F-Lock band plans and the hidden 350 MHz band switch. TX is only limited by what the BK4819 can do (band table range and chip gap). The stored EEPROM bytes are left untouched, so CHIRP and upstream firmware still read them as before. The per-channel menu item TXLock is gone too, it had nothing left to lock.
 - **`ENABLE_FORK_FIXES`** – small fixes needed once features are switched off: the hidden menu cursor is looked up
   instead of hard-coded, EEPROM bits of compiled-out settings (sleep time, mic bar) are written back unchanged, and
   side-key menus show NONE for actions that are compiled out.
