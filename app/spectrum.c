@@ -64,6 +64,24 @@ static uint8_t infoT;         // 500 ms ticks left
 #ifdef ENABLE_SPECTRUM_TAKE_PEAK
 static uint32_t foundFreq;  // last frequency a signal was heard on, taken into the VFO on exit
 #endif
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+    #if !defined(ENABLE_SPECTRUM_TAKE_PEAK) || !defined(ENABLE_SCAN_RANGES)
+        #error "ENABLE_SPECTRUM_ACTIVITY needs ENABLE_SPECTRUM_TAKE_PEAK and ENABLE_SCAN_RANGES"
+    #endif
+// Activity list: frequencies a signal was found on, most recent first. Kept in RAM
+// until power off; the time runs while the spectrum is open (500 ms ticks).
+#define ACT_N 16
+typedef struct {
+    uint32_t f;
+    uint32_t t;      // actTime of the last hit
+    uint8_t  count;
+} Activity_t;
+static Activity_t act[ACT_N];
+static uint8_t    actN;
+static uint32_t   actTime;
+static bool       actOpen;
+static uint8_t    actSel;
+#endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
 static bool autoTriggerPending;  // set the trigger level from the noise after the next sweep
 #endif
@@ -1115,13 +1133,21 @@ static void ShowChannelName(uint32_t f)
 }
 #endif
 
+#if defined(ENABLE_SPECTRUM_CLEAN_UI) || defined(ENABLE_SPECTRUM_ACTIVITY)
+// "26.455", "145.5125", "118.00833": no trailing zeros, at least kHz
+static void FormatFreq(char *s, uint32_t f)
+{
+    sprintf(s, "%u.%05u", f / 100000, f % 100000);
+    for (char *e = s + strlen(s) - 1; *e == '0' && e[-3] != '.'; e--)
+        *e = '\0';
+}
+#endif
+
 static void DrawF(uint32_t f)
 {
 #ifdef ENABLE_SPECTRUM_CLEAN_UI
     // big digits without trailing zeros (at least kHz): 26.455, 145.5125, 118.00833
-    sprintf(String, "%u.%05u", f / 100000, f % 100000);
-    for (char *e = String + strlen(String) - 1; *e == '0' && e[-3] != '.'; e--)
-        *e = '\0';
+    FormatFreq(String, f);
     UI_PrintString(String, 0, 0, 0, 8);
 
     // modulation as an inverted badge, top right
@@ -1269,6 +1295,106 @@ static void DrawArrow(uint8_t x)
 }
 
 #ifdef ENABLE_SPECTRUM_PTT_TX
+static void LeaveToTransmit(void);
+#endif
+#ifdef ENABLE_SPECTRUM_TAKE_PEAK
+// a signal was found on f while sweeping
+static void Found(uint32_t f)
+{
+    foundFreq = f;
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+    // the same channel again (within one scan step)? else a new entry, the oldest drops out
+    uint8_t   i;
+    Activity_t a = {f, actTime, 1};
+    for (i = 0; i < actN; i++) {
+        if ((act[i].f > f ? act[i].f - f : f - act[i].f) < GetScanStep()) {
+            a.count = act[i].count < 99 ? act[i].count + 1 : 99;
+            break;
+        }
+    }
+    if (i == actN && actN < ACT_N)
+        actN++;
+    if (i == ACT_N)
+        i = ACT_N - 1;
+    memmove(&act[1], &act[0], i * sizeof(act[0]));  // most recent first
+    act[0] = a;
+#endif
+}
+#endif
+
+
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+static void RenderActivity(void)
+{
+    sprintf(String, "ACTIVITY %u", actN);
+    UI_PrintStringSmallNormal(String, 0, 127, 0);
+    if (!actN) {
+        UI_PrintStringSmallNormal("NOTHING YET", 0, 127, 3);
+        return;
+    }
+    const uint8_t top = actSel > 5 ? actSel - 5 : 0;
+    for (uint8_t r = 0; r < 6 && top + r < actN; r++) {
+        const Activity_t *a   = &act[top + r];
+        const uint32_t    age = (actTime - a->t) / 2;  // seconds
+        char f[12], t[6];
+        FormatFreq(f, a->f);
+        if (age < 60)
+            sprintf(t, "%us", age);
+        else if (age < 3600)
+            sprintf(t, "%um", age / 60);
+        else
+            sprintf(t, "%uh", age / 3600);
+        sprintf(String, "%-9s%3ux%4s", f, a->count, t);
+        UI_PrintStringSmallNormal(String, 0, 0, r + 1);
+        if (top + r == actSel)
+            for (uint8_t x = 0; x < 128; x++)
+                gFrameBuffer[r + 1][x] ^= 0xFF;
+    }
+}
+
+// keys while the list is open; the scan keeps running behind it
+static void OnKeyDownActivity(uint8_t key)
+{
+    switch (key) {
+    case KEY_UP:
+        if (actSel)
+            actSel--;
+        break;
+    case KEY_DOWN:
+        if (actSel + 1 < actN)
+            actSel++;
+        break;
+    case KEY_MENU:  // spectrum centered on the entry, arrow on it, EXIT/PTT take it
+        if (actN) {
+            const uint32_t f    = act[actSel].f;
+            const uint32_t half = (GetStepsCount() / 2) * GetScanStep();
+            currentFreq = (!IsCenterMode() && f - F_MIN >= half) ? f - half : f;
+            foundFreq   = f;
+        #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
+            autoTriggerPending = true;
+        #endif
+            ResetBlacklist();
+            RelaunchScan();
+        }
+        // fall through
+    case KEY_EXIT:
+        actOpen = false;
+        break;
+    case KEY_PTT:  // talk on the selected entry
+        if (actN) {
+            foundFreq = act[actSel].f;
+            actOpen   = false;
+            LeaveToTransmit();
+        }
+        break;
+    default:
+        break;
+    }
+    redrawScreen = true;
+}
+#endif
+
+#ifdef ENABLE_SPECTRUM_PTT_TX
     #ifndef ENABLE_SPECTRUM_TAKE_PEAK
         #error "ENABLE_SPECTRUM_PTT_TX needs ENABLE_SPECTRUM_TAKE_PEAK"
     #endif
@@ -1289,6 +1415,18 @@ static void LeaveToTransmit(void)
 
 static void OnKeyDown(uint8_t key)
 {
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+    if (actOpen) {
+        OnKeyDownActivity(key);
+        return;
+    }
+    if (key == KEY_MENU && !fKeyArmed) {  // MENU: open the activity list
+        actOpen      = true;
+        actSel       = 0;
+        redrawScreen = true;
+        return;
+    }
+#endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     // Digits enter the frequency directly; functions need F first (F + digit = the
     // digit's function, F + * = trigger level down, F + F cancels).
@@ -1732,6 +1870,12 @@ static void Render()
     switch (currentState)
     {
     case SPECTRUM:
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+        if (actOpen) {
+            RenderActivity();
+            break;
+        }
+#endif
         RenderSpectrum();
         break;
     case FREQ_INPUT:
@@ -1852,7 +1996,7 @@ static void UpdateScan()
         ToggleRX(true);
         TuneToPeak();
 #ifdef ENABLE_SPECTRUM_TAKE_PEAK
-        foundFreq = peak.f;
+        Found(peak.f);
 #endif
         return;
     }
@@ -1950,6 +2094,11 @@ static void Tick()
         if (infoT && !--infoT)
             redrawScreen = true;
     #endif
+    #ifdef ENABLE_SPECTRUM_ACTIVITY
+        actTime++;
+        if (actOpen)
+            redrawScreen = true;  // ages tick on
+    #endif
 
         // if a lot of steps then it takes long time
         // we don't want to wait for whole scan
@@ -1962,7 +2111,7 @@ static void Tick()
                 ToggleRX(true);
                 TuneToPeak();
 #ifdef ENABLE_SPECTRUM_TAKE_PEAK
-                foundFreq = peak.f;
+                Found(peak.f);
 #endif
                 return;
             }
@@ -2040,6 +2189,9 @@ void APP_RunSpectrum()
 #endif
 #ifdef ENABLE_SPECTRUM_TAKE_PEAK
     foundFreq = 0;  // nothing heard yet in this session
+#endif
+#ifdef ENABLE_SPECTRUM_ACTIVITY
+    actOpen = false;  // the list itself is kept
 #endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
     // open with the VFO step (it follows the band raster) and 128 points, not with

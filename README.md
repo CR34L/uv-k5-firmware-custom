@@ -59,13 +59,17 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   digit is shown in plain text for about 2 s in the frequency line ("STEP 10.00k", "FILTER 12.5k", ...).
 - **`ENABLE_SPECTRUM_PTT_TX`** – PTT in the spectrum (and in its still view) means talk: the spectrum is left, the VFO
   takes the shown frequency and the held PTT transmits right there. The upstream PTT function (still view) is F + PTT.
+- **`ENABLE_SPECTRUM_ACTIVITY`** – spectrum activity list: every signal the sweep stops on is logged (up to 16
+  frequencies, most recent first, with hit count and time since the last hit; kept until power off, the time runs while
+  the spectrum is open). MENU opens the list while the scan goes on; UP/DOWN select, MENU centers the spectrum on the
+  entry (EXIT then takes it into the VFO), PTT transmits on it, EXIT closes the list.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_SPECTRUM_DIRECT_ENTRY=1 ENABLE_SPECTRUM_SDR_LABELS=1 ENABLE_SPECTRUM_FAST_KEYS=1 ENABLE_SPECTRUM_AUTO_LEVEL=1 ENABLE_SPECTRUM_TAKE_PEAK=1 ENABLE_SPECTRUM_MONITOR_KEY=1 ENABLE_SPECTRUM_CLEAN_UI=1 ENABLE_SPECTRUM_PTT_TX=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_SPECTRUM_DIRECT_ENTRY=1 ENABLE_SPECTRUM_SDR_LABELS=1 ENABLE_SPECTRUM_FAST_KEYS=1 ENABLE_SPECTRUM_AUTO_LEVEL=1 ENABLE_SPECTRUM_TAKE_PEAK=1 ENABLE_SPECTRUM_MONITOR_KEY=1 ENABLE_SPECTRUM_CLEAN_UI=1 ENABLE_SPECTRUM_PTT_TX=1 ENABLE_SPECTRUM_ACTIVITY=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \
