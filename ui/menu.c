@@ -87,7 +87,9 @@ const t_menu_item MenuList[] =
     {"F2Long",      MENU_F2LONG        },
     {"M Long",      MENU_MLONG         },
 
+#ifndef ENABLE_NO_KEYLOCK
     {"KeyLck",      MENU_AUTOLK        }, // was "AUTOLk"
+#endif
     {"TxTOut",      MENU_TOT           }, // was "TOT"
     {"BatSav",      MENU_SAVE          }, // was "SAVE"
     {"BatTxt",      MENU_BAT_TXT       },
@@ -149,7 +151,9 @@ const t_menu_item MenuList[] =
     {"SetEOT",      MENU_SET_EOT       },
     {"SetCtr",      MENU_SET_CTR       },
     {"SetInv",      MENU_SET_INV       },
+#ifndef ENABLE_NO_KEYLOCK
     {"SetLck",      MENU_SET_LCK       },
+#endif
     {"SetMet",      MENU_SET_MET       },
     {"SetGUI",      MENU_SET_GUI       },
     {"SetTmr",      MENU_SET_TMR       },
@@ -460,7 +464,9 @@ const t_sidefunction gSubMenu_SIDEFUNCTIONS[] =
     {"REGA\nALARM",     ACTION_OPT_REGA_ALARM},
     {"REGA\nTEST",      ACTION_OPT_REGA_TEST},
 #endif
+#ifndef ENABLE_NO_KEYLOCK
     {"LOCK\nKEYPAD",    ACTION_OPT_KEYLOCK},
+#endif
     {"VFO A\nVFO B",    ACTION_OPT_A_B},
     {"VFO\nMEM",        ACTION_OPT_VFO_MR},
     {"MODE",            ACTION_OPT_SWITCH_DEMODUL},

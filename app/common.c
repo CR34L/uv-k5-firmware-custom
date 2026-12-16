@@ -7,6 +7,9 @@
 
 void COMMON_KeypadLockToggle() 
 {
+#ifdef ENABLE_NO_KEYLOCK
+    return;  // no keypad lock in this edition (F held, side key action)
+#endif
 
     if (gScreenToDisplay != DISPLAY_MENU &&
         gCurrentFunction != FUNCTION_TRANSMIT)
