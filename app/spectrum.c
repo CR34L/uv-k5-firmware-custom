@@ -813,6 +813,7 @@ static void ToggleListeningBW()
     redrawScreen = true;
 }
 
+#ifndef ENABLE_SPECTRUM_MOD_KEY
 static void ToggleBacklight()
 {
     settings.backlightState = !settings.backlightState;
@@ -825,6 +826,7 @@ static void ToggleBacklight()
         BACKLIGHT_TurnOff();
     }
 }
+#endif
 
 static void ToggleStepsCount()
 {
@@ -1544,7 +1546,11 @@ static void OnKeyDown(uint8_t key)
             ToggleStepsCount();
         break;
     case KEY_SIDE2:
+#ifdef ENABLE_SPECTRUM_MOD_KEY
+        ToggleModulation();  // FM -> AM -> USB -> LSB; the light just stays on
+#else
         ToggleBacklight();
+#endif
         break;
     case KEY_PTT:
         SetState(STILL);
@@ -1701,7 +1707,11 @@ void OnKeyDownStill(KEY_Code_t key)
         monitorMode = !monitorMode;
         break;
     case KEY_SIDE2:
+#ifdef ENABLE_SPECTRUM_MOD_KEY
+        ToggleModulation();  // FM -> AM -> USB -> LSB; the light just stays on
+#else
         ToggleBacklight();
+#endif
         break;
     case KEY_PTT:
 #ifdef ENABLE_SPECTRUM_PTT_TX
