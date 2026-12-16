@@ -67,13 +67,17 @@ Changes in this fork, all behind `ENABLE_*` flags so the upstream editions build
   SetLck are gone, as is the side key action "LOCK KEYPAD"; a lock stored by older firmware is ignored.
 - **`ENABLE_SPECTRUM_MOD_KEY`** – spectrum: side key 2 switches the modulation (FM → AM → USB → LSB) instead of
   toggling the backlight, which simply stays on. F + 0 still works too.
+- **`ENABLE_SPECTRUM_BAND_HOP`** – spectrum band scan: F, then hold * (SCAN) switches it on or off ("BAND" in the status
+  line). After every sweep without a signal the window moves on by its own width, as if the arrow key were pressed,
+  and from the band end it wraps to the band start; a signal stops it there as usual. Works inside the named bands.
+  F + * pressed briefly still lowers the trigger level.
 - Build edition **`cr34l`**: `./compile-with-docker.sh cr34l` → `compiled-firmware/f4hwn.cr34l.packed.bin`.
   It drops features not needed here (FM broadcast, NOAA, alarm, RescueOps, voice, AirCopy, game, regional band
   plans, DTMF calling, power-on password, REGA, 1750 Hz tone, small bold font, auto power-off, mic bar)
   and adds the spectrum analyzer. Without Docker:
 
   ```sh
-  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_SPECTRUM_DIRECT_ENTRY=1 ENABLE_SPECTRUM_SDR_LABELS=1 ENABLE_SPECTRUM_FAST_KEYS=1 ENABLE_SPECTRUM_AUTO_LEVEL=1 ENABLE_SPECTRUM_TAKE_PEAK=1 ENABLE_SPECTRUM_MONITOR_KEY=1 ENABLE_SPECTRUM_CLEAN_UI=1 ENABLE_SPECTRUM_PTT_TX=1 ENABLE_SPECTRUM_ACTIVITY=1 ENABLE_NO_KEYLOCK=1 ENABLE_SPECTRUM_MOD_KEY=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
+  make -s ENABLE_NO_TX_LOCK=1 ENABLE_FORK_FIXES=1 ENABLE_LSB=1 ENABLE_AUTO_MODE=1 ENABLE_TX_FM_ANY_MODE=1 ENABLE_BAND_NAMES=1 ENABLE_BAND_KEY=1 ENABLE_BAND_SCAN=1 ENABLE_SCAN_RESUME_SECONDS=1 ENABLE_SPECTRUM_FREQ_CENTER=1 ENABLE_SPECTRUM_DIRECT_ENTRY=1 ENABLE_SPECTRUM_SDR_LABELS=1 ENABLE_SPECTRUM_FAST_KEYS=1 ENABLE_SPECTRUM_AUTO_LEVEL=1 ENABLE_SPECTRUM_TAKE_PEAK=1 ENABLE_SPECTRUM_MONITOR_KEY=1 ENABLE_SPECTRUM_CLEAN_UI=1 ENABLE_SPECTRUM_PTT_TX=1 ENABLE_SPECTRUM_ACTIVITY=1 ENABLE_NO_KEYLOCK=1 ENABLE_SPECTRUM_MOD_KEY=1 ENABLE_SPECTRUM_BAND_HOP=1 ENABLE_FMRADIO=0 ENABLE_NOAA=0 ENABLE_ALARM=0 \
        ENABLE_FEAT_F4HWN_RESCUE_OPS=0 ENABLE_VOICE=0 ENABLE_AIRCOPY=0 ENABLE_FEAT_F4HWN_GAME=0 \
        ENABLE_FEAT_F4HWN_PMR=0 ENABLE_FEAT_F4HWN_GMRS_FRS_MURS=0 ENABLE_FEAT_F4HWN_CA=0 \
        ENABLE_DTMF_CALLING=0 ENABLE_PWRON_PASSWORD=0 ENABLE_REGA=0 ENABLE_TX1750=0 \

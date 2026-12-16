@@ -73,6 +73,18 @@ static const BandName_t *FindBand(uint32_t frequency)
     return NULL;
 }
 
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+bool BANDNAME_Limits(uint32_t frequency, uint32_t *lower, uint32_t *upper)
+{
+    const BandName_t *band = FindBand(frequency);
+    if (!band)
+        return false;
+    *lower = band->lower;
+    *upper = band->upper;
+    return true;
+}
+#endif
+
 const char *BANDNAME_Get(uint32_t frequency)
 {
     const BandName_t *band = FindBand(frequency);

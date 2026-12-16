@@ -23,6 +23,9 @@
 #endif
 
 #include "driver/backlight.h"
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    #include "ui/bandname.h"
+#endif
 #include "frequencies.h"
 #include "ui/helper.h"
 #include "ui/main.h"
@@ -1039,6 +1042,16 @@ uint8_t Rssi2Y(uint16_t rssi)
 
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
 static bool fKeyArmed;  // F pressed: the next key is a function
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    #if !defined(ENABLE_BAND_NAMES) || !defined(ENABLE_SPECTRUM_CLEAN_UI)
+        #error "ENABLE_SPECTRUM_BAND_HOP needs ENABLE_BAND_NAMES and ENABLE_SPECTRUM_CLEAN_UI"
+    #endif
+// Band hop: after every sweep without a signal the window moves on by its own
+// width, like pressing the arrow key, and wraps from the band end to its start.
+static bool     hopOn;
+static uint32_t hopLo, hopHi;
+static uint8_t  starState;  // F + *: 1 = held, short or long not known yet; 2 = long done, wait for release
+#endif
 #endif
 
 static void DrawStatus()
@@ -1061,6 +1074,10 @@ static void DrawStatus()
 #ifdef ENABLE_SPECTRUM_MONITOR_KEY
     if (monitorMode)
         GUI_DisplaySmallest("M", 98, 1, true, true);  // squelch off
+#endif
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    if (hopOn)
+        GUI_DisplaySmallest("BAND", 78, 1, true, true);
 #endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     if (fKeyArmed)
@@ -1429,6 +1446,23 @@ static void OnKeyDown(uint8_t key)
         return;
     }
 #endif
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    if (starState && key == KEY_STAR) {  // F + * held
+        if (starState == 1 && kbd.counter >= 16) {
+            starState = 2;
+            hopOn = !hopOn && BANDNAME_Limits(GetFStart() + (GetBW() >> 1), &hopLo, &hopHi);
+    #ifdef ENABLE_SCAN_RANGES
+            if (hopOn)
+                gScanRangeStart = 0;  // a scan range would pin the window
+    #endif
+            strcpy(infoText, hopOn ? "BAND SCAN ON" : "BAND SCAN OFF");
+            infoT        = 4;
+            redrawStatus = true;
+            redrawScreen = true;
+        }
+        return;
+    }
+#endif
 #ifdef ENABLE_SPECTRUM_DIRECT_ENTRY
     // Digits enter the frequency directly; functions need F first (F + digit = the
     // digit's function, F + * = trigger level down, F + F cancels).
@@ -1464,8 +1498,15 @@ static void OnKeyDown(uint8_t key)
         redrawStatus = true;
         if (key == KEY_F)
             return;
+    #ifdef ENABLE_SPECTRUM_BAND_HOP
+        if (key == KEY_STAR) {  // short: trigger level down on release, long: band hop
+            starState = 1;
+            return;
+        }
+    #else
         if (key == KEY_STAR)
             key = KEY_F;  // the old F function: trigger level down
+    #endif
     #ifdef ENABLE_SPECTRUM_MONITOR_KEY
         if (key == KEY_SIDE1) {
             Blacklist();  // F + side key 1: blacklist, also while a signal is heard
@@ -1917,6 +1958,14 @@ bool HandleUserInput()
         kbd.counter = 0;
     }
 
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    if (starState && kbd.current != KEY_STAR) {  // F + * released
+        if (starState == 1 && currentState == SPECTRUM)
+            UpdateRssiTriggerLevel(false);  // short press: the old F + * function
+        starState = 0;
+    }
+#endif
+
     if (kbd.counter == 3 || kbd.counter == 16)
     {
         switch (currentState)
@@ -2011,6 +2060,17 @@ static void UpdateScan()
         return;
     }
 
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    if (hopOn) {  // nothing here: next window of the band
+        uint32_t s = GetFStart() + GetBW();
+        if (s < hopLo || s >= hopHi)
+            s = hopLo;
+        currentFreq = IsCenterMode() ? s + (GetBW() >> 1) : s;
+        ResetBlacklist();
+        RelaunchScan();
+        return;
+    }
+#endif
     newScanStart = true;
 }
 
@@ -2202,6 +2262,9 @@ void APP_RunSpectrum()
 #endif
 #ifdef ENABLE_SPECTRUM_ACTIVITY
     actOpen = false;  // the list itself is kept
+#endif
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+    hopOn = false;
 #endif
 #ifdef ENABLE_SPECTRUM_AUTO_LEVEL
     // open with the VFO step (it follows the band raster) and 128 points, not with

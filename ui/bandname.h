@@ -35,6 +35,11 @@ uint32_t BANDNAME_NextStart(uint32_t frequency);
 // Returns false (nothing changed) outside the named bands.
 bool BANDNAME_ScanNext(uint32_t *frequency, int8_t direction);
 
+#ifdef ENABLE_SPECTRUM_BAND_HOP
+// Edges (10 Hz units) of the named band of frequency; false outside the named bands.
+bool BANDNAME_Limits(uint32_t frequency, uint32_t *lower, uint32_t *upper);
+#endif
+
 #ifdef ENABLE_BAND_SCAN
 #include "radio.h"
 // On a change into another named band, set the VFO step to the band's channel
